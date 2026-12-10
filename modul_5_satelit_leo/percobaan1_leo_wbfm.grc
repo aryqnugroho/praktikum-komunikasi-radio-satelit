@@ -1,0 +1,1377 @@
+options:
+  parameters:
+    author: Praktikum Sistem Komunikasi Radio & Satelit - PENS
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 'Modul 5 - Percobaan 1: Simulasi Downlink Satelit LEO (WBFM)'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: percobaan1_leo_wbfm
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: 'Modul 5 - Percobaan 1: Simulasi Downlink Satelit LEO (WBFM)'
+    window_size: (1400, 900)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '240000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 184
+    - 12
+    rotation: 0
+    state: enabled
+- name: audio_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 12
+    rotation: 0
+    state: enabled
+- name: band_fc
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,2
+    label: Pita Frekuensi Satelit
+    label0: VHF 145.8 MHz (ISS/CubeSat)
+    label1: UHF 437.0 MHz (CubeSat)
+    label2: S-Band 2.2 GHz (Telemetry)
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '3'
+    option0: '145.8'
+    option1: '437.0'
+    option2: '2200.0'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: real
+    value: '145.8'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 384
+    - 12
+    rotation: 0
+    state: enabled
+- name: auto_pass
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: 0,2,1,1
+    label: Mode Lintasan
+    label0: Auto-Pass (30s)
+    label1: Manual Slider
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '1'
+    option1: '0'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '1'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 584
+    - 12
+    rotation: 0
+    state: enabled
+- name: pass_pos
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,0,1,2
+    label: Posisi Lintasan Manual (-1.1 AOS .. 0 Zenith .. +1.1 LOS)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-1.1'
+    step: '0.02'
+    stop: '1.1'
+    value: '0.0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 760
+    - 12
+    rotation: 0
+    state: enabled
+- name: rain_db
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,2,1,1
+    label: Redaman Hujan Zenith (dB)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.0'
+    step: '0.5'
+    stop: '12.0'
+    value: '0.0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 936
+    - 12
+    rotation: 0
+    state: enabled
+- name: noise_amp
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 2,0,1,1
+    label: Noise AWGN
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.0'
+    step: '0.01'
+    stop: '0.4'
+    value: '0.05'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1096
+    - 12
+    rotation: 0
+    state: enabled
+- name: audio_freq
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 2,1,1,1
+    label: Frekuensi Audio (Hz)
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '300'
+    step: '50'
+    stop: '3000'
+    value: '1000'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1240
+    - 12
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 2,2,1,1
+    label: Volume Audio
+    min_len: '150'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.0'
+    step: '0.05'
+    stop: '1.0'
+    value: '0.25'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1384
+    - 12
+    rotation: 0
+    state: enabled
+- name: tabs
+  id: qtgui_tab_widget
+  parameters:
+    comment: ''
+    gui_hint: 4,0,1,3
+    label0: Waterfall & Spektrum RF (Kurva-S Doppler)
+    label1: Audio WBFM & Metrik Orbit
+    num_tabs: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 148
+    rotation: 0
+    state: enabled
+- name: analog_sig_source_x_0
+  id: analog_sig_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    amp: '0.8'
+    freq: audio_freq
+    offset: '0'
+    phase: '0'
+    samp_rate: audio_rate
+    showports: 'False'
+    type: float
+    waveform: analog.GR_COS_WAVE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 292
+    rotation: 0
+    state: enabled
+- name: analog_wfm_tx_0
+  id: analog_wfm_tx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    audio_rate: audio_rate
+    fh: '-1.0'
+    max_dev: 15e3
+    quad_rate: samp_rate
+    tau: 75e-6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 256
+    - 300
+    rotation: 0
+    state: enabled
+- name: blocks_throttle_0
+  id: blocks_throttle
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ignoretag: 'True'
+    samples_per_second: samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 472
+    - 316
+    rotation: 0
+    state: enabled
+- name: epy_leo_channel_0
+  id: epy_block
+  parameters:
+    _io_cache: '(''LEO Satellite Channel'', ''blk'', [(''samp_rate'', ''240000.0''),
+      (''fc_mhz'', ''145.8''), (''orbit_km'', ''550.0''), (''auto_pass'', ''1''),
+      (''pass_pos'', ''0.0''), (''pass_duration'', ''30.0''), (''rain_db'', ''0.0'')],
+      [(''0'', ''complex'', 1)], [(''0'', ''complex'', 1), (''1'', ''float'', 1),
+      (''2'', ''float'', 1)], ''LEO Satellite Channel: Doppler Shift, Slant-Range
+      FSPL, Rain Fade & AOS/LOS Gate.'', [''auto_pass'', ''fc_mhz'', ''orbit_km'',
+      ''pass_duration'', ''pass_pos'', ''rain_db'', ''samp_rate''])'
+    _source_code: "import math\nimport numpy as np\nfrom gnuradio import gr\n\n\n\
+      class blk(gr.sync_block):\n    \"\"\"LEO Satellite Channel: Doppler Shift, Slant-Range\
+      \ FSPL, Rain Fade & AOS/LOS Gate.\"\"\"\n\n    def __init__(\n        self,\n\
+      \        samp_rate=240000.0,\n        fc_mhz=145.8,\n        orbit_km=550.0,\n\
+      \        auto_pass=1,\n        pass_pos=0.0,\n        pass_duration=30.0,\n\
+      \        rain_db=0.0,\n    ):\n        gr.sync_block.__init__(\n           \
+      \ self,\n            name='LEO Satellite Channel',\n            in_sig=[np.complex64],\n\
+      \            out_sig=[np.complex64, np.float32, np.float32],\n        )\n  \
+      \      self.samp_rate = float(samp_rate)\n        self.fc_mhz = float(fc_mhz)\n\
+      \        self.orbit_km = float(orbit_km)\n        self.auto_pass = int(auto_pass)\n\
+      \        self.pass_pos = float(pass_pos)\n        self.pass_duration = float(pass_duration)\n\
+      \        self.rain_db = float(rain_db)\n\n        self._phase = 0.0\n      \
+      \  self._sim_time = 0.0\n\n    def work(self, input_items, output_items):\n\
+      \        in_rf = input_items[0]\n        out_rf = output_items[0]\n        out_doppler\
+      \ = output_items[1]\n        out_elev = output_items[2]\n\n        n = len(in_rf)\n\
+      \        if n == 0:\n            return 0\n\n        sr = max(float(self.samp_rate),\
+      \ 1.0)\n        fc_mhz = max(float(self.fc_mhz), 1.0)\n        alt_km = max(float(self.orbit_km),\
+      \ 200.0)\n\n        r_earth = 6371.0\n        mu_earth = 398600.4418\n     \
+      \   c_km = 299792.458\n\n        r_orb = r_earth + alt_km\n        v_orb = math.sqrt(mu_earth\
+      \ / r_orb)\n        w_orb = v_orb / r_orb\n        psi_max = math.acos(r_earth\
+      \ / r_orb)\n\n        if int(self.auto_pass) == 1:\n            dur = max(float(self.pass_duration),\
+      \ 5.0)\n            self._sim_time += n / sr\n            cycle = (self._sim_time\
+      \ % dur) / dur\n            p = -1.12 + 2.24 * cycle\n        else:\n      \
+      \      p = float(self.pass_pos)\n\n        if abs(p) > 1.0:\n            elev_deg\
+      \ = -10.0\n            doppler_hz = 0.0\n            out_rf[:] = 0.0 + 0.0j\n\
+      \        else:\n            psi = p * psi_max\n            slant_km = math.sqrt(\n\
+      \                r_earth * r_earth + r_orb * r_orb - 2.0 * r_earth * r_orb *\
+      \ math.cos(psi)\n            )\n            sin_el = max(-1.0, min(1.0, (r_orb\
+      \ * math.cos(psi) - r_earth) / slant_km))\n            elev_deg = math.degrees(math.asin(sin_el))\n\
+      \n            v_radial = (r_earth * r_orb * w_orb * math.sin(psi)) / slant_km\n\
+      \            doppler_hz = -(v_radial / c_km) * (fc_mhz * 1e6)\n\n          \
+      \  fspl_db = 20.0 * math.log10(slant_km) + 20.0 * math.log10(fc_mhz) + 32.45\n\
+      \            fspl_zenith = 20.0 * math.log10(alt_km) + 20.0 * math.log10(fc_mhz)\
+      \ + 32.45\n            delta_fspl = max(0.0, fspl_db - fspl_zenith)\n\n    \
+      \        if fc_mhz < 250.0:\n                alpha_rain = 0.15\n           \
+      \ elif fc_mhz < 1000.0:\n                alpha_rain = 0.40\n            else:\n\
+      \                alpha_rain = 1.00\n\n            rain_loss = (max(float(self.rain_db),\
+      \ 0.0) * alpha_rain) / math.sin(\n                math.radians(max(elev_deg,\
+      \ 5.0))\n            )\n            rain_loss = min(rain_loss, 30.0)\n\n   \
+      \         total_extra_loss = delta_fspl + rain_loss\n            gain = 10.0\
+      \ ** (-total_extra_loss / 20.0)\n\n            dphi = 2.0 * np.pi * doppler_hz\
+      \ / sr\n            phases = self._phase + dphi * np.arange(1, n + 1, dtype=np.float64)\n\
+      \            self._phase = float(phases[-1] % (2.0 * np.pi))\n\n           \
+      \ out_rf[:] = (in_rf * (gain * np.exp(1j * phases))).astype(np.complex64)\n\n\
+      \        out_doppler[:] = np.float32(doppler_hz)\n        out_elev[:] = np.float32(elev_deg)\n\
+      \        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    fc_mhz: band_fc
+    orbit_km: '550.0'
+    auto_pass: auto_pass
+    pass_pos: pass_pos
+    pass_duration: '30.0'
+    rain_db: rain_db
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 672
+    - 292
+    rotation: 0
+    state: enabled
+- name: analog_fastnoise_source_x_0
+  id: analog_fastnoise_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    amp: noise_amp
+    noise_type: analog.GR_GAUSSIAN
+    samples: '8192'
+    seed: '0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 472
+    - 436
+    rotation: 0
+    state: enabled
+- name: blocks_add_xx_0
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 912
+    - 316
+    rotation: 0
+    state: enabled
+- name: qtgui_waterfall_sink_x_0
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    axislabels: 'True'
+    bw: samp_rate
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: tabs@0:0,0,1,1
+    int_max: '10'
+    int_min: '-120'
+    legend: 'True'
+    name: '"Waterfall Spektrum RX (Kurva-S Doppler)"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.10'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    alpha1: '1.0'
+    color1: '0'
+    label1: '"RF Spectrum"'
+    alpha2: '1.0'
+    color2: '1'
+    label2: '""'
+    alpha3: '1.0'
+    color3: '2'
+    label3: '""'
+    alpha4: '1.0'
+    color4: '3'
+    label4: '""'
+    alpha5: '1.0'
+    color5: '5'
+    label5: '""'
+    alpha6: '1.0'
+    color6: '6'
+    label6: '""'
+    alpha7: '1.0'
+    color7: '0'
+    label7: '""'
+    alpha8: '1.0'
+    color8: '1'
+    label8: '""'
+    alpha9: '1.0'
+    color9: '2'
+    label9: '""'
+    alpha10: '1.0'
+    color10: '3'
+    label10: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1104
+    - 180
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: tabs@0:1,0,1,1
+    label: Relative Gain
+    legend: 'True'
+    name: '"Spektrum Frekuensi RX"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-120'
+    alpha1: '1.0'
+    color1: '"blue"'
+    label1: '"Sinyal RX Satelit"'
+    width1: '2'
+    alpha2: '1.0'
+    color2: '"red"'
+    label2: '"Signal 2"'
+    width2: '1'
+    alpha3: '1.0'
+    color3: '"green"'
+    label3: '"Signal 3"'
+    width3: '1'
+    alpha4: '1.0'
+    color4: '"black"'
+    label4: '"Signal 4"'
+    width4: '1'
+    alpha5: '1.0'
+    color5: '"cyan"'
+    label5: '"Signal 5"'
+    width5: '1'
+    alpha6: '1.0'
+    color6: '"magenta"'
+    label6: '"Signal 6"'
+    width6: '1'
+    alpha7: '1.0'
+    color7: '"yellow"'
+    label7: '"Signal 7"'
+    width7: '1'
+    alpha8: '1.0'
+    color8: '"dark red"'
+    label8: '"Signal 8"'
+    width8: '1'
+    alpha9: '1.0'
+    color9: '"dark green"'
+    label9: '"Signal 9"'
+    width9: '1'
+    alpha10: '1.0'
+    color10: '"dark blue"'
+    label10: '"Signal 10"'
+    width10: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1104
+    - 292
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_0
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    beta: '6.76'
+    cutoff_freq: '25000'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    samp_rate: samp_rate
+    type: fir_filter_ccf
+    width: '5000'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1104
+    - 412
+    rotation: 0
+    state: enabled
+- name: analog_wfm_rcv_0
+  id: analog_wfm_rcv
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    audio_decimation: '5'
+    quad_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1328
+    - 396
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: volume
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1536
+    - 404
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1736
+    - 364
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    autoscale: 'False'
+    axislabels: 'True'
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: tabs@1:0,0,1,2
+    legend: 'True'
+    name: '"Audio WBFM Demodulasi"'
+    nconnections: '1'
+    size: '1024'
+    srate: audio_rate
+    stemplot: 'False'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    ylabel: Amplitude
+    yunit: '"V"'
+    ymax: '1.2'
+    ymin: '-1.2'
+    alpha1: '1.0'
+    color1: '"blue"'
+    label1: '"Audio WBFM"'
+    marker1: '-1'
+    style1: '1'
+    width1: '2'
+    alpha2: '1.0'
+    color2: '"red"'
+    label2: '"Signal 2"'
+    marker2: '-1'
+    style2: '1'
+    width2: '1'
+    alpha3: '1.0'
+    color3: '"green"'
+    label3: '"Signal 3"'
+    marker3: '-1'
+    style3: '1'
+    width3: '1'
+    alpha4: '1.0'
+    color4: '"black"'
+    label4: '"Signal 4"'
+    marker4: '-1'
+    style4: '1'
+    width4: '1'
+    alpha5: '1.0'
+    color5: '"cyan"'
+    label5: '"Signal 5"'
+    marker5: '-1'
+    style5: '1'
+    width5: '1'
+    alpha6: '1.0'
+    color6: '"magenta"'
+    label6: '"Signal 6"'
+    marker6: '-1'
+    style6: '1'
+    width6: '1'
+    alpha7: '1.0'
+    color7: '"yellow"'
+    label7: '"Signal 7"'
+    marker7: '-1'
+    style7: '1'
+    width7: '1'
+    alpha8: '1.0'
+    color8: '"dark red"'
+    label8: '"Signal 8"'
+    marker8: '-1'
+    style8: '1'
+    width8: '1'
+    alpha9: '1.0'
+    color9: '"dark green"'
+    label9: '"Signal 9"'
+    marker9: '-1'
+    style9: '1'
+    width9: '1'
+    alpha10: '1.0'
+    color10: '"dark blue"'
+    label10: '"Signal 10"'
+    marker10: '-1'
+    style10: '1'
+    width10: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1736
+    - 460
+    rotation: 0
+    state: enabled
+- name: blocks_rms_xx_0
+  id: blocks_rms_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    alpha: '0.001'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1328
+    - 532
+    rotation: 0
+    state: enabled
+- name: epy_sat_dashboard_0
+  id: epy_block
+  parameters:
+    _io_cache: ('Satellite Ground Station Dashboard', 'blk', [('fc_mhz', '145.8'),
+      ('orbit_km', '550.0'), ('rain_db', '0.0'), ('noise_amp', '0.05')], [('0', 'float',
+      1), ('1', 'float', 1), ('2', 'float', 1)], [], 'Visual Ground Station Dashboard
+      (PyQt5 QWidget) for LEO Satellite Monitoring.', ['fc_mhz', 'noise_amp', 'orbit_km',
+      'rain_db'])
+    _source_code: "import math\nimport threading\nimport numpy as np\nfrom gnuradio\
+      \ import gr\n\ntry:\n    from PyQt5 import QtCore, QtGui, QtWidgets\n    _HAS_QT\
+      \ = True\nexcept Exception:\n    _HAS_QT = False\n\n\nif _HAS_QT:\n    class\
+      \ _SatDashboardWidget(QtWidgets.QWidget):\n        \"\"\"Scientific Ground Station\
+      \ Dashboard for LEO Satellite Pass Monitoring.\"\"\"\n\n        def __init__(self,\
+      \ state_ref, lock_ref):\n            super().__init__()\n            self._state\
+      \ = state_ref\n            self._lock = lock_ref\n            self._s_curve_cache\
+      \ = None\n\n            self.setWindowTitle(\"PENS Ground Station — LEO Satellite\
+      \ Link Monitor\")\n            self.resize(760, 490)\n            self.setMinimumSize(680,\
+      \ 450)\n\n            self._timer = QtCore.QTimer(self)\n            self._timer.timeout.connect(self.update)\n\
+      \            self._timer.start(90)\n\n        def closeEvent(self, event):\n\
+      \            self._timer.stop()\n            event.accept()\n\n        def _get_s_curve(self,\
+      \ alt_km, fc_mhz):\n            key = (round(alt_km, 1), round(fc_mhz, 2))\n\
+      \            if self._s_curve_cache is not None and self._s_curve_cache[0] ==\
+      \ key:\n                return self._s_curve_cache[1]\n\n            r_earth\
+      \ = 6371.0\n            mu_earth = 398600.4418\n            c_km = 299792.458\n\
+      \            r_orb = r_earth + max(alt_km, 200.0)\n            w_orb = math.sqrt(mu_earth\
+      \ / r_orb) / r_orb\n            psi_max = math.acos(r_earth / r_orb)\n\n   \
+      \         pts = []\n            max_dop = 1.0\n            steps = 80\n    \
+      \        for i in range(steps + 1):\n                p_norm = -1.0 + 2.0 * (i\
+      \ / steps)\n                psi = p_norm * psi_max\n                slant =\
+      \ math.sqrt(\n                    r_earth * r_earth + r_orb * r_orb - 2.0 *\
+      \ r_earth * r_orb * math.cos(psi)\n                )\n                v_rad\
+      \ = (r_earth * r_orb * w_orb * math.sin(psi)) / slant\n                f_d =\
+      \ -(v_rad / c_km) * (fc_mhz * 1e6)\n                max_dop = max(max_dop, abs(f_d))\n\
+      \                pts.append((p_norm, f_d))\n\n            self._s_curve_cache\
+      \ = (key, (pts, max_dop))\n            return pts, max_dop\n\n        def _draw_panel_header(self,\
+      \ p, rect, title_text, right_text=None):\n            hdr_h = 26\n         \
+      \   p.setFont(QtGui.QFont(\"Segoe UI\", 8, QtGui.QFont.Bold))\n            p.setPen(QtGui.QColor(\"\
+      #475569\"))\n            p.drawText(\n                QtCore.QRect(rect.left()\
+      \ + 12, rect.top(), rect.width() - 24, hdr_h),\n                QtCore.Qt.AlignLeft\
+      \ | QtCore.Qt.AlignVCenter,\n                title_text,\n            )\n  \
+      \          if right_text:\n                p.setFont(QtGui.QFont(\"Consolas\"\
+      , 8))\n                p.setPen(QtGui.QColor(\"#64748B\"))\n               \
+      \ p.drawText(\n                    QtCore.QRect(rect.left() + 12, rect.top(),\
+      \ rect.width() - 24, hdr_h),\n                    QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter,\n\
+      \                    right_text,\n                )\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #E2E8F0\"), 1))\n            p.drawLine(rect.left() + 1, rect.top() + hdr_h,\
+      \ rect.right() - 1, rect.top() + hdr_h)\n            return hdr_h\n\n      \
+      \  def paintEvent(self, event):\n            with self._lock:\n            \
+      \    st = dict(self._state)\n\n            p = QtGui.QPainter(self)\n      \
+      \      p.setRenderHint(QtGui.QPainter.Antialiasing)\n\n            w = self.width()\n\
+      \            h = self.height()\n\n            # Neutral laboratory light surface\n\
+      \            p.fillRect(0, 0, w, h, QtGui.QColor(\"#F4F6F8\"))\n\n         \
+      \   fc_mhz = max(float(st[\"fc_mhz\"]), 1.0)\n            alt_km = max(float(st[\"\
+      orbit_km\"]), 200.0)\n            rain_db = max(float(st[\"rain_db\"]), 0.0)\n\
+      \            noise_amp = float(st[\"noise_amp\"])\n            rms_val = float(st[\"\
+      rms\"])\n            doppler_hz = float(st[\"doppler_hz\"])\n            elev_deg\
+      \ = float(st[\"elev_deg\"])\n\n            r_earth = 6371.0\n            c_km\
+      \ = 299792.458\n            r_orb = r_earth + alt_km\n            el_rad = math.radians(max(elev_deg,\
+      \ 0.0))\n\n            if elev_deg < 0.0:\n                slant_km = 0.0\n\
+      \                fspl_db = 0.0\n                rain_loss_db = 0.0\n       \
+      \         snr_db = -30.0\n                v_radial_kms = 0.0\n             \
+      \   status_text = \"LOS · BELOW HORIZON\"\n                status_col = QtGui.QColor(\"\
+      #B91C1C\")\n            else:\n                slant_km = -r_earth * math.sin(el_rad)\
+      \ + math.sqrt(\n                    (r_earth * math.sin(el_rad)) ** 2 + 2.0\
+      \ * r_earth * alt_km + alt_km ** 2\n                )\n                fspl_db\
+      \ = 20.0 * math.log10(max(slant_km, 1.0)) + 20.0 * math.log10(fc_mhz) + 32.45\n\
+      \                alpha_rain = 0.15 if fc_mhz < 250.0 else (0.40 if fc_mhz <\
+      \ 1000.0 else 1.00)\n                rain_loss_db = min((rain_db * alpha_rain)\
+      \ / math.sin(math.radians(max(elev_deg, 5.0))), 30.0)\n                v_radial_kms\
+      \ = -(doppler_hz / (fc_mhz * 1e6)) * c_km\n\n                n_floor = max(noise_amp\
+      \ * 0.35, 1e-4)\n                sig_est = max(rms_val, 1e-5)\n            \
+      \    snr_db = max(-20.0, min(45.0, 20.0 * math.log10(sig_est / n_floor)))\n\n\
+      \                if snr_db >= 8.0:\n                    status_text = \"AOS\
+      \ · LOCKED\"\n                    status_col = QtGui.QColor(\"#15803D\")\n \
+      \               else:\n                    status_text = \"AOS · DEGRADED\"\n\
+      \                    status_col = QtGui.QColor(\"#B45309\")\n\n            if\
+      \ fc_mhz < 250.0:\n                band_str = f\"VHF {fc_mhz:.1f} MHz\"\n  \
+      \          elif fc_mhz < 1000.0:\n                band_str = f\"UHF {fc_mhz:.1f}\
+      \ MHz\"\n            else:\n                band_str = f\"S-Band {fc_mhz / 1000.0:.2f}\
+      \ GHz\"\n\n            # ---------------- Top Instrument Header Bar ----------------\n\
+      \            header_h = 42\n            p.fillRect(0, 0, w, header_h, QtGui.QColor(\"\
+      #FFFFFF\"))\n            p.setPen(QtGui.QPen(QtGui.QColor(\"#CBD5E1\"), 1))\n\
+      \            p.drawLine(0, header_h, w, header_h)\n\n            p.setFont(QtGui.QFont(\"\
+      Segoe UI\", 10, QtGui.QFont.Bold))\n            p.setPen(QtGui.QColor(\"#0F172A\"\
+      ))\n            p.drawText(14, 26, \"PENS Ground Station — LEO Pass & Link Monitor\"\
+      )\n\n            # Inline metadata + crisp status dot (no pill bubbles)\n  \
+      \          p.setFont(QtGui.QFont(\"Segoe UI\", 8, QtGui.QFont.Bold))\n     \
+      \       fm_status = QtGui.QFontMetrics(p.font())\n            st_w = fm_status.horizontalAdvance(status_text)\n\
+      \            st_x = w - 16 - st_w\n            p.setPen(status_col)\n      \
+      \      p.drawText(st_x, 25, status_text)\n\n            dot_x = st_x - 14\n\
+      \            dot_y = 17\n            p.setBrush(status_col)\n            p.setPen(QtCore.Qt.NoPen)\n\
+      \            p.drawEllipse(dot_x, dot_y, 8, 8)\n\n            sep_x = dot_x\
+      \ - 12\n            p.setPen(QtGui.QPen(QtGui.QColor(\"#CBD5E1\"), 1))\n   \
+      \         p.drawLine(sep_x, 12, sep_x, 30)\n\n            band_label = f\"Band:\
+      \ {band_str}\"\n            p.setFont(QtGui.QFont(\"Segoe UI\", 8))\n      \
+      \      p.setPen(QtGui.QColor(\"#334155\"))\n            bm_w = QtGui.QFontMetrics(p.font()).horizontalAdvance(band_label)\n\
+      \            p.drawText(sep_x - 12 - bm_w, 25, band_label)\n\n            #\
+      \ ---------------- Main Grid Layout ----------------\n            pad = 12\n\
+      \            gap = 10\n            left_w = int((w - 2 * pad - gap) * 0.58)\n\
+      \            right_w = w - 2 * pad - gap - left_w\n            content_y = header_h\
+      \ + pad\n            content_h = h - content_y - pad\n\n            geom_h =\
+      \ int((content_h - gap) * 0.65)\n            dopp_h = content_h - gap - geom_h\n\
+      \n            geom_rect = QtCore.QRect(pad, content_y, left_w, geom_h)\n   \
+      \         dopp_rect = QtCore.QRect(pad, content_y + geom_h + gap, left_w, dopp_h)\n\
+      \            tel_rect = QtCore.QRect(pad + left_w + gap, content_y, right_w,\
+      \ content_h)\n\n            # ---------------- Panel 1: Pass Geometry Protractor\
+      \ ----------------\n            p.setBrush(QtGui.QColor(\"#FFFFFF\"))\n    \
+      \        p.setPen(QtGui.QPen(QtGui.QColor(\"#CBD5E1\"), 1))\n            p.drawRoundedRect(geom_rect,\
+      \ 2, 2)\n\n            rain_note = f\"Rain (Zenith): {rain_db:.1f} dB\" if rain_db\
+      \ > 0.0 else \"Clear Sky\"\n            hdr1 = self._draw_panel_header(p, geom_rect,\
+      \ \"PASS GEOMETRY (AZ-EL CROSS-SECTION)\", rain_note)\n\n            plot1 =\
+      \ geom_rect.adjusted(10, hdr1 + 8, -10, -10)\n            p.save()\n       \
+      \     p.setClipRect(plot1)\n\n            gs_x = plot1.center().x()\n      \
+      \      gs_y = plot1.bottom() - 26\n            arc_r = min((plot1.width() -\
+      \ 48) * 0.48, plot1.height() - 44)\n            arc_r = max(arc_r, 60.0)\n\n\
+      \            # Subtle tropospheric band tint when rain_db > 0\n            if\
+      \ rain_db > 0.1:\n                band_r = int(arc_r * 1.03)\n             \
+      \   p.setBrush(QtGui.QColor(219, 234, 254, 110))\n                p.setPen(QtCore.Qt.NoPen)\n\
+      \                p.drawPie(\n                    int(gs_x - band_r), int(gs_y\
+      \ - band_r),\n                    2 * band_r, 2 * band_r,\n                \
+      \    0, 22 * 16,\n                )\n                p.drawPie(\n          \
+      \          int(gs_x - band_r), int(gs_y - band_r),\n                    2 *\
+      \ band_r, 2 * band_r,\n                    158 * 16, 22 * 16,\n            \
+      \    )\n\n            # Radial elevation spokes every 30 deg (0, 30, 60, 90,\
+      \ 120, 150, 180)\n            spoke_pen = QtGui.QPen(QtGui.QColor(\"#E2E8F0\"\
+      ), 1)\n            p.setFont(QtGui.QFont(\"Consolas\", 7))\n            for\
+      \ deg_screen, lbl in [\n                (180, \"0° W\"),\n                (150,\
+      \ \"30°\"),\n                (120, \"60°\"),\n                (90, \"90°\"),\n\
+      \                (60, \"60°\"),\n                (30, \"30°\"),\n          \
+      \      (0, \"0° E\"),\n            ]:\n                rad = math.radians(deg_screen)\n\
+      \                x2 = int(gs_x + arc_r * math.cos(rad))\n                y2\
+      \ = int(gs_y - arc_r * math.sin(rad))\n                p.setPen(spoke_pen)\n\
+      \                p.drawLine(gs_x, gs_y, x2, y2)\n\n                # Label slightly\
+      \ outside outer orbital arc\n                lx = int(gs_x + (arc_r + 14) *\
+      \ math.cos(rad))\n                ly = int(gs_y - (arc_r + 13) * math.sin(rad))\n\
+      \                p.setPen(QtGui.QColor(\"#64748B\"))\n                if deg_screen\
+      \ == 180:\n                    p.drawText(int(gs_x - arc_r - 22), gs_y + 13,\
+      \ lbl)\n                elif deg_screen == 0:\n                    p.drawText(int(gs_x\
+      \ + arc_r - 2), gs_y + 13, lbl)\n                else:\n                   \
+      \ p.drawText(\n                        QtCore.QRect(lx - 18, ly - 8, 36, 16),\n\
+      \                        QtCore.Qt.AlignCenter,\n                        lbl,\n\
+      \                    )\n\n            # Inner reference arc (55% radius, purely\
+      \ geometric)\n            inner_r = int(arc_r * 0.55)\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #E2E8F0\"), 1, QtCore.Qt.DashLine))\n            p.setBrush(QtCore.Qt.NoBrush)\n\
+      \            p.drawArc(gs_x - inner_r, gs_y - inner_r, 2 * inner_r, 2 * inner_r,\
+      \ 0, 180 * 16)\n\n            # Outer orbital trajectory arc\n            outer_r\
+      \ = int(arc_r)\n            p.setPen(QtGui.QPen(QtGui.QColor(\"#94A3B8\"), 1.2,\
+      \ QtCore.Qt.DashLine))\n            p.drawArc(gs_x - outer_r, gs_y - outer_r,\
+      \ 2 * outer_r, 2 * outer_r, 0, 180 * 16)\n\n            # Local horizon baseline\n\
+      \            p.setPen(QtGui.QPen(QtGui.QColor(\"#334155\"), 1.3))\n        \
+      \    p.drawLine(int(gs_x - arc_r - 18), gs_y, int(gs_x + arc_r + 18), gs_y)\n\
+      \n            # Ground station minimalist tripod/dish icon\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #0F172A\"), 1.5))\n            p.drawLine(gs_x, gs_y, gs_x - 4, gs_y + 6)\n\
+      \            p.drawLine(gs_x, gs_y, gs_x + 4, gs_y + 6)\n            p.drawLine(gs_x,\
+      \ gs_y, gs_x, gs_y - 7)\n            p.drawArc(gs_x - 6, gs_y - 13, 12, 9, 205\
+      \ * 16, 130 * 16)\n\n            p.setFont(QtGui.QFont(\"Segoe UI\", 8))\n \
+      \           p.setPen(QtGui.QColor(\"#334155\"))\n            p.drawText(\n \
+      \               QtCore.QRect(gs_x - 70, gs_y + 6, 140, 16),\n              \
+      \  QtCore.Qt.AlignCenter,\n                \"GS: PENS Surabaya\",\n        \
+      \    )\n\n            # Sky angle mapping: 180 deg (West) -> 90 deg (Zenith)\
+      \ -> 0 deg (East)\n            if elev_deg >= 0.0:\n                if doppler_hz\
+      \ >= 0.0:\n                    sky_angle_deg = 180.0 - elev_deg\n          \
+      \      else:\n                    sky_angle_deg = elev_deg\n\n             \
+      \   # Traversed arc from West (180 deg) to sky_angle_deg\n                span_deg\
+      \ = 180.0 - sky_angle_deg\n                p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #1D4ED8\"), 2.0))\n                p.setBrush(QtCore.Qt.NoBrush)\n         \
+      \       p.drawArc(\n                    gs_x - outer_r, gs_y - outer_r,\n  \
+      \                  2 * outer_r, 2 * outer_r,\n                    int(sky_angle_deg\
+      \ * 16), int(span_deg * 16),\n                )\n\n                sat_rad =\
+      \ math.radians(sky_angle_deg)\n                sat_x = int(gs_x + outer_r *\
+      \ math.cos(sat_rad))\n                sat_y = int(gs_y - outer_r * math.sin(sat_rad))\n\
+      \n                # Slant-range RF link vector\n                p.setPen(QtGui.QPen(status_col,\
+      \ 1.5, QtCore.Qt.SolidLine))\n                p.drawLine(gs_x, gs_y - 7, sat_x,\
+      \ sat_y)\n\n                # Small elevation angle arc at GS origin\n     \
+      \           el_arc_r = 24\n                p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #475569\"), 1.0))\n                if sky_angle_deg >= 90.0:\n             \
+      \       p.drawArc(\n                        gs_x - el_arc_r, gs_y - el_arc_r,\n\
+      \                        2 * el_arc_r, 2 * el_arc_r,\n                     \
+      \   int(sky_angle_deg * 16), int((180.0 - sky_angle_deg) * 16),\n          \
+      \          )\n                else:\n                    p.drawArc(\n      \
+      \                  gs_x - el_arc_r, gs_y - el_arc_r,\n                     \
+      \   2 * el_arc_r, 2 * el_arc_r,\n                        0, int(sky_angle_deg\
+      \ * 16),\n                    )\n\n                # Crisp geometric satellite\
+      \ symbol (small precision reticle + dark wings)\n                p.setBrush(QtGui.QColor(\"\
+      #1E3A8A\"))\n                p.setPen(QtGui.QPen(QtGui.QColor(\"#0F172A\"),\
+      \ 1))\n                p.drawRect(sat_x - 13, sat_y - 2, 7, 4)\n           \
+      \     p.drawRect(sat_x + 6, sat_y - 2, 7, 4)\n                p.setBrush(QtGui.QColor(\"\
+      #1D4ED8\"))\n                p.setPen(QtGui.QPen(QtGui.QColor(\"#FFFFFF\"),\
+      \ 1.2))\n                p.drawEllipse(sat_x - 4, sat_y - 4, 8, 8)\n\n     \
+      \           # Non-overlapping coordinate callout clamped inside plot1\n    \
+      \            callout = f\"El {elev_deg:.1f}° · {slant_km:.0f} km\"\n       \
+      \         p.setFont(QtGui.QFont(\"Consolas\", 8, QtGui.QFont.Bold))\n      \
+      \          cw = QtGui.QFontMetrics(p.font()).horizontalAdvance(callout) + 10\n\
+      \                ch = 18\n\n                # Place callout toward upper-center\
+      \ relative to satellite so it never hits edges\n                if sat_x <=\
+      \ gs_x:\n                    cx = sat_x + 14\n                else:\n      \
+      \              cx = sat_x - cw - 14\n                cy = sat_y - 22\n     \
+      \           cx = max(plot1.left() + 4, min(plot1.right() - cw - 4, cx))\n  \
+      \              cy = max(plot1.top() + 2, min(gs_y - ch - 6, cy))\n\n       \
+      \         p.setBrush(QtGui.QColor(255, 255, 255, 235))\n                p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #CBD5E1\"), 1))\n                p.drawRoundedRect(cx, cy, cw, ch, 2, 2)\n \
+      \               p.setPen(QtGui.QColor(\"#0F172A\"))\n                p.drawText(QtCore.QRect(cx,\
+      \ cy, cw, ch), QtCore.Qt.AlignCenter, callout)\n            else:\n        \
+      \        p.setFont(QtGui.QFont(\"Segoe UI\", 8))\n                p.setPen(QtGui.QColor(\"\
+      #64748B\"))\n                p.drawText(\n                    QtCore.QRect(plot1.left(),\
+      \ plot1.top() + int(plot1.height() * 0.25), plot1.width(), 22),\n          \
+      \          QtCore.Qt.AlignCenter,\n                    \"Satellite below local\
+      \ horizon (LOS) — Awaiting AOS\",\n                )\n\n            p.restore()\n\
+      \n            # ---------------- Panel 2: Doppler S-Curve Profile ----------------\n\
+      \            p.setBrush(QtGui.QColor(\"#FFFFFF\"))\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #CBD5E1\"), 1))\n            p.drawRoundedRect(dopp_rect, 2, 2)\n\n        \
+      \    pts, max_dop = self._get_s_curve(alt_km, fc_mhz)\n            max_khz =\
+      \ max_dop / 1000.0\n            hdr2 = self._draw_panel_header(p, dopp_rect,\
+      \ \"DOPPLER SHIFT PROFILE (S-CURVE)\", f\"±{max_khz:.2f} kHz\")\n\n        \
+      \    gp = dopp_rect.adjusted(44, hdr2 + 10, -14, -22)\n            # Zero axis\
+      \ + TCA center axis\n            mid_y = gp.center().y()\n            mid_x\
+      \ = gp.center().x()\n\n            p.setPen(QtGui.QPen(QtGui.QColor(\"#E2E8F0\"\
+      ), 1))\n            p.drawRect(gp)\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #CBD5E1\"), 1, QtCore.Qt.DashLine))\n            p.drawLine(gp.left(), mid_y,\
+      \ gp.right(), mid_y)\n            p.drawLine(mid_x, gp.top(), mid_x, gp.bottom())\n\
+      \n            # Y-axis labels (+f_max, 0, -f_max)\n            p.setFont(QtGui.QFont(\"\
+      Consolas\", 7))\n            p.setPen(QtGui.QColor(\"#64748B\"))\n         \
+      \   p.drawText(QtCore.QRect(dopp_rect.left() + 2, gp.top() - 6, 38, 12), QtCore.Qt.AlignRight,\
+      \ f\"+{max_khz:.1f}k\")\n            p.drawText(QtCore.QRect(dopp_rect.left()\
+      \ + 2, mid_y - 6, 38, 12), QtCore.Qt.AlignRight, \"0 Hz\")\n            p.drawText(QtCore.QRect(dopp_rect.left()\
+      \ + 2, gp.bottom() - 6, 38, 12), QtCore.Qt.AlignRight, f\"-{max_khz:.1f}k\"\
+      )\n\n            # X-axis labels\n            p.drawText(QtCore.QRect(gp.left(),\
+      \ gp.bottom() + 3, 54, 14), QtCore.Qt.AlignLeft, \"AOS (W)\")\n            p.drawText(QtCore.QRect(mid_x\
+      \ - 30, gp.bottom() + 3, 60, 14), QtCore.Qt.AlignCenter, \"TCA (90°)\")\n  \
+      \          p.drawText(QtCore.QRect(gp.right() - 54, gp.bottom() + 3, 54, 14),\
+      \ QtCore.Qt.AlignRight, \"LOS (E)\")\n\n            # Plot S-curve path\n  \
+      \          path = QtGui.QPainterPath()\n            for idx, (pn, fd) in enumerate(pts):\n\
+      \                px = gp.left() + ((pn + 1.0) * 0.5) * gp.width()\n        \
+      \        py = mid_y - (fd / max_dop) * (gp.height() * 0.44)\n              \
+      \  if idx == 0:\n                    path.moveTo(px, py)\n                else:\n\
+      \                    path.lineTo(px, py)\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #64748B\"), 1.3))\n            p.setBrush(QtCore.Qt.NoBrush)\n            p.drawPath(path)\n\
+      \n            # Live operating point on S-curve\n            if elev_deg >=\
+      \ 0.0:\n                psi_max = math.acos(r_earth / r_orb)\n             \
+      \   cos_psi = max(-1.0, min(1.0, (r_earth * (math.cos(el_rad) ** 2) + math.sin(el_rad)\
+      \ * math.sqrt(r_orb * r_orb - (r_earth * math.cos(el_rad)) ** 2)) / r_orb))\n\
+      \                psi_now = math.acos(cos_psi)\n                p_est = (psi_now\
+      \ / psi_max) if psi_max > 0 else 0.0\n                if doppler_hz >= 0.0:\n\
+      \                    p_est = -p_est\n                cur_x = gp.left() + ((p_est\
+      \ + 1.0) * 0.5) * gp.width()\n                cur_y = mid_y - (doppler_hz /\
+      \ max_dop) * (gp.height() * 0.44)\n\n                p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #93C5FD\"), 1, QtCore.Qt.DotLine))\n                p.drawLine(int(cur_x), gp.top(),\
+      \ int(cur_x), gp.bottom())\n                p.drawLine(gp.left(), int(cur_y),\
+      \ gp.right(), int(cur_y))\n\n                p.setBrush(QtGui.QColor(\"#1D4ED8\"\
+      ))\n                p.setPen(QtGui.QPen(QtGui.QColor(\"#FFFFFF\"), 1.2))\n \
+      \               p.drawEllipse(QtCore.QPointF(cur_x, cur_y), 4.0, 4.0)\n\n  \
+      \          # ---------------- Panel 3: Structured Engineering Telemetry ----------------\n\
+      \            p.setBrush(QtGui.QColor(\"#FFFFFF\"))\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #CBD5E1\"), 1))\n            p.drawRoundedRect(tel_rect, 2, 2)\n\n         \
+      \   hdr3 = self._draw_panel_header(p, tel_rect, \"LINK TELEMETRY READOUT\",\
+      \ \"LIVE\")\n\n            if elev_deg < 0.0:\n                dop_str = \"\
+      0.0 Hz (LOS)\"\n                vrad_str = \"---\"\n                el_str =\
+      \ \"LOS (< 0°)\"\n                rng_str = \"---\"\n                fspl_str\
+      \ = \"---\"\n                snr_str = \"LOS\"\n                snr_val_col\
+      \ = QtGui.QColor(\"#B91C1C\")\n            else:\n                el_str = f\"\
+      {elev_deg:.1f}°\"\n                rng_str = f\"{slant_km:.1f} km\"\n      \
+      \          fspl_str = f\"{fspl_db:.2f} dB\"\n                snr_str = f\"{snr_db:+.1f}\
+      \ dB\"\n                snr_val_col = status_col\n                if abs(doppler_hz)\
+      \ >= 1000.0:\n                    tag = \"Approach\" if doppler_hz > 0 else\
+      \ \"Recede\"\n                    dop_str = f\"{doppler_hz / 1000.0:+.2f} kHz\
+      \ ({tag})\"\n                else:\n                    tag = \"Approach\" if\
+      \ doppler_hz > 0 else (\"Recede\" if doppler_hz < 0 else \"TCA\")\n        \
+      \            dop_str = f\"{doppler_hz:+.1f} Hz ({tag})\"\n                vrad_str\
+      \ = f\"{v_radial_kms:+.2f} km/s\"\n\n            y_cur = tel_rect.top() + hdr3\
+      \ + 18\n\n            def draw_group(title_grp, rows_list, y_start):\n     \
+      \           p.setFont(QtGui.QFont(\"Segoe UI\", 7, QtGui.QFont.Bold))\n    \
+      \            p.setPen(QtGui.QColor(\"#1D4ED8\"))\n                p.drawText(tel_rect.left()\
+      \ + 14, y_start, title_grp)\n                p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #E2E8F0\"), 1))\n                p.drawLine(tel_rect.left() + 14, y_start +\
+      \ 5, tel_rect.right() - 14, y_start + 5)\n\n                yy = y_start + 24\n\
+      \                step = 26\n                for idx_r, (lbl, val, val_col) in\
+      \ enumerate(rows_list):\n                    p.setFont(QtGui.QFont(\"Segoe UI\"\
+      , 8))\n                    p.setPen(QtGui.QColor(\"#475569\"))\n           \
+      \         p.drawText(tel_rect.left() + 14, yy, lbl)\n\n                    p.setFont(QtGui.QFont(\"\
+      Consolas\", 9, QtGui.QFont.Bold))\n                    p.setPen(val_col if val_col\
+      \ is not None else QtGui.QColor(\"#0F172A\"))\n                    p.drawText(\n\
+      \                        QtCore.QRect(tel_rect.left() + 14, yy - 13, tel_rect.width()\
+      \ - 28, 18),\n                        QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter,\n\
+      \                        val,\n                    )\n                    if\
+      \ idx_r < len(rows_list) - 1:\n                        p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #F1F5F9\"), 1))\n                        p.drawLine(tel_rect.left() + 14, yy\
+      \ + 8, tel_rect.right() - 14, yy + 8)\n                    yy += step\n    \
+      \            return yy\n\n            y_next = draw_group(\n               \
+      \ \"ORBITAL GEOMETRY\",\n                [\n                    (\"Orbit Altitude\"\
+      , f\"{alt_km:.0f} km\", None),\n                    (\"Elevation Angle\", el_str,\
+      \ None),\n                    (\"Slant Range\", rng_str, None),\n          \
+      \          (\"Radial Velocity\", vrad_str, None),\n                ],\n    \
+      \            y_cur,\n            )\n\n            draw_group(\n            \
+      \    \"RF LINK BUDGET\",\n                [\n                    (\"Doppler\
+      \ Shift\", dop_str, None),\n                    (\"Free-Space Path Loss\", fspl_str,\
+      \ None),\n                    (\"Slant Rain Loss\", f\"{rain_loss_db:.2f} dB\"\
+      , None),\n                    (\"RX Baseband RMS\", f\"{rms_val:.4f} V\", None),\n\
+      \                    (\"Estimated SNR\", snr_str, snr_val_col),\n          \
+      \      ],\n                y_next + 10,\n            )\n\n            # Precision\
+      \ Linear SNR Scale at bottom of telemetry panel\n            bar_x = tel_rect.left()\
+      \ + 14\n            bar_w = tel_rect.width() - 28\n            bar_y = tel_rect.bottom()\
+      \ - 36\n            bar_h = 8\n\n            p.setFont(QtGui.QFont(\"Segoe UI\"\
+      , 7, QtGui.QFont.Bold))\n            p.setPen(QtGui.QColor(\"#475569\"))\n \
+      \           p.drawText(bar_x, bar_y - 7, \"ESTIMATED SNR SCALE (dB)\")\n\n \
+      \           p.setBrush(QtGui.QColor(\"#E2E8F0\"))\n            p.setPen(QtGui.QPen(QtGui.QColor(\"\
+      #CBD5E1\"), 1))\n            p.drawRect(bar_x, bar_y, bar_w, bar_h)\n\n    \
+      \        if elev_deg >= 0.0:\n                fill_frac = max(0.0, min(1.0,\
+      \ (snr_db + 10.0) / 45.0))\n                fill_w = max(1, int((bar_w - 2)\
+      \ * fill_frac))\n                p.setBrush(status_col)\n                p.setPen(QtCore.Qt.NoPen)\n\
+      \                p.drawRect(bar_x + 1, bar_y + 1, fill_w, bar_h - 2)\n\n   \
+      \         # Lock threshold reference tick at +8 dB -> frac = 18/45 = 0.40\n\
+      \            lock_x = int(bar_x + bar_w * ((8.0 + 10.0) / 45.0))\n         \
+      \   p.setPen(QtGui.QPen(QtGui.QColor(\"#0F172A\"), 1.5))\n            p.drawLine(lock_x,\
+      \ bar_y - 2, lock_x, bar_y + bar_h + 2)\n\n            # Tick labels (-10, 0,\
+      \ +8, +20, +35)\n            p.setFont(QtGui.QFont(\"Consolas\", 7))\n     \
+      \       for val_db, lbl_t in [(-10, \"-10\"), (0, \"0\"), (8, \"+8\"), (20,\
+      \ \"+20\"), (35, \"+35\")]:\n                tx = int(bar_x + bar_w * ((val_db\
+      \ + 10.0) / 45.0))\n                p.setPen(QtGui.QPen(QtGui.QColor(\"#94A3B8\"\
+      ), 1))\n                p.drawLine(tx, bar_y + bar_h, tx, bar_y + bar_h + 3)\n\
+      \                p.setPen(QtGui.QColor(\"#0F172A\") if val_db == 8 else QtGui.QColor(\"\
+      #64748B\"))\n                p.drawText(QtCore.QRect(tx - 14, bar_y + bar_h\
+      \ + 4, 28, 12), QtCore.Qt.AlignCenter, lbl_t)\n\n\nclass blk(gr.sync_block):\n\
+      \    \"\"\"Visual Ground Station Dashboard (PyQt5 QWidget) for LEO Satellite\
+      \ Monitoring.\"\"\"\n\n    def __init__(self, fc_mhz=145.8, orbit_km=550.0,\
+      \ rain_db=0.0, noise_amp=0.05):\n        gr.sync_block.__init__(\n         \
+      \   self,\n            name='Satellite Ground Station Dashboard',\n        \
+      \    in_sig=[np.float32, np.float32, np.float32],\n            out_sig=None,\n\
+      \        )\n        self.fc_mhz = float(fc_mhz)\n        self.orbit_km = float(orbit_km)\n\
+      \        self.rain_db = float(rain_db)\n        self.noise_amp = float(noise_amp)\n\
+      \n        self._lock = threading.Lock()\n        self._state = {\n         \
+      \   \"fc_mhz\": self.fc_mhz,\n            \"orbit_km\": self.orbit_km,\n   \
+      \         \"rain_db\": self.rain_db,\n            \"noise_amp\": self.noise_amp,\n\
+      \            \"rms\": 0.0,\n            \"doppler_hz\": 0.0,\n            \"\
+      elev_deg\": 0.0,\n        }\n        self._win = None\n        if _HAS_QT and\
+      \ QtWidgets.QApplication.instance() is not None:\n            self._win = _SatDashboardWidget(self._state,\
+      \ self._lock)\n            self._win.show()\n\n    def work(self, input_items,\
+      \ output_items):\n        rms_arr = input_items[0]\n        dop_arr = input_items[1]\n\
+      \        el_arr = input_items[2]\n        n = len(rms_arr)\n        if n > 0:\n\
+      \            rms_v = float(np.mean(rms_arr))\n            dop_v = float(np.mean(dop_arr))\n\
+      \            el_v = float(np.mean(el_arr))\n            with self._lock:\n \
+      \               self._state[\"fc_mhz\"] = float(self.fc_mhz)\n             \
+      \   self._state[\"orbit_km\"] = float(self.orbit_km)\n                self._state[\"\
+      rain_db\"] = float(self.rain_db)\n                self._state[\"noise_amp\"\
+      ] = float(self.noise_amp)\n                self._state[\"rms\"] = rms_v\n  \
+      \              self._state[\"doppler_hz\"] = dop_v\n                self._state[\"\
+      elev_deg\"] = el_v\n        return n\n\n    def stop(self):\n        if _HAS_QT\
+      \ and self._win is not None:\n            try:\n                QtCore.QMetaObject.invokeMethod(\n\
+      \                    self._win, \"close\", QtCore.Qt.QueuedConnection\n    \
+      \            )\n            except Exception:\n                pass\n      \
+      \  return True\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    fc_mhz: band_fc
+    orbit_km: '550.0'
+    rain_db: rain_db
+    noise_amp: noise_amp
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1536
+    - 548
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_dop
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    autoscale: 'False'
+    avg: '0'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: tabs@1:1,0,1,1
+    max: '60000'
+    min: '-60000'
+    name: '"Doppler Shift"'
+    nconnections: '1'
+    type: float
+    update_time: '0.10'
+    color1: ("black", "black")
+    factor1: '1'
+    label1: Doppler
+    unit1: Hz
+    color2: ("black", "black")
+    factor2: '1'
+    label2: ''
+    unit2: ''
+    color3: ("black", "black")
+    factor3: '1'
+    label3: ''
+    unit3: ''
+    color4: ("black", "black")
+    factor4: '1'
+    label4: ''
+    unit4: ''
+    color5: ("black", "black")
+    factor5: '1'
+    label5: ''
+    unit5: ''
+    color6: ("black", "black")
+    factor6: '1'
+    label6: ''
+    unit6: ''
+    color7: ("black", "black")
+    factor7: '1'
+    label7: ''
+    unit7: ''
+    color8: ("black", "black")
+    factor8: '1'
+    label8: ''
+    unit8: ''
+    color9: ("black", "black")
+    factor9: '1'
+    label9: ''
+    unit9: ''
+    color10: ("black", "black")
+    factor10: '1'
+    label10: ''
+    unit10: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 912
+    - 500
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_el
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    autoscale: 'False'
+    avg: '0'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: tabs@1:1,1,1,1
+    max: '90'
+    min: '-15'
+    name: '"Sudut Elevasi"'
+    nconnections: '1'
+    type: float
+    update_time: '0.10'
+    color1: ("black", "black")
+    factor1: '1'
+    label1: Elevasi
+    unit1: deg
+    color2: ("black", "black")
+    factor2: '1'
+    label2: ''
+    unit2: ''
+    color3: ("black", "black")
+    factor3: '1'
+    label3: ''
+    unit3: ''
+    color4: ("black", "black")
+    factor4: '1'
+    label4: ''
+    unit4: ''
+    color5: ("black", "black")
+    factor5: '1'
+    label5: ''
+    unit5: ''
+    color6: ("black", "black")
+    factor6: '1'
+    label6: ''
+    unit6: ''
+    color7: ("black", "black")
+    factor7: '1'
+    label7: ''
+    unit7: ''
+    color8: ("black", "black")
+    factor8: '1'
+    label8: ''
+    unit8: ''
+    color9: ("black", "black")
+    factor9: '1'
+    label9: ''
+    unit9: ''
+    color10: ("black", "black")
+    factor10: '1'
+    label10: ''
+    unit10: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 912
+    - 628
+    rotation: 0
+    state: enabled
+connections:
+- - analog_sig_source_x_0
+  - '0'
+  - analog_wfm_tx_0
+  - '0'
+- - analog_wfm_tx_0
+  - '0'
+  - blocks_throttle_0
+  - '0'
+- - blocks_throttle_0
+  - '0'
+  - epy_leo_channel_0
+  - '0'
+- - epy_leo_channel_0
+  - '0'
+  - blocks_add_xx_0
+  - '0'
+- - analog_fastnoise_source_x_0
+  - '0'
+  - blocks_add_xx_0
+  - '1'
+- - blocks_add_xx_0
+  - '0'
+  - qtgui_waterfall_sink_x_0
+  - '0'
+- - blocks_add_xx_0
+  - '0'
+  - qtgui_freq_sink_x_0
+  - '0'
+- - blocks_add_xx_0
+  - '0'
+  - low_pass_filter_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - analog_wfm_rcv_0
+  - '0'
+- - analog_wfm_rcv_0
+  - '0'
+  - blocks_multiply_const_vxx_0
+  - '0'
+- - blocks_multiply_const_vxx_0
+  - '0'
+  - audio_sink_0
+  - '0'
+- - blocks_multiply_const_vxx_0
+  - '0'
+  - qtgui_time_sink_x_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - blocks_rms_xx_0
+  - '0'
+- - blocks_rms_xx_0
+  - '0'
+  - epy_sat_dashboard_0
+  - '0'
+- - epy_leo_channel_0
+  - '1'
+  - epy_sat_dashboard_0
+  - '1'
+- - epy_leo_channel_0
+  - '2'
+  - epy_sat_dashboard_0
+  - '2'
+- - epy_leo_channel_0
+  - '1'
+  - qtgui_number_sink_dop
+  - '0'
+- - epy_leo_channel_0
+  - '2'
+  - qtgui_number_sink_el
+  - '0'
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
