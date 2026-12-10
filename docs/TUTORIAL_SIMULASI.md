@@ -143,5 +143,5 @@ Percobaan 2 memperluas Percobaan 1 menjadi sistem *Dual-Service Payload* (Audio 
    - Pilih ikon jendela Python/Qt kedua pada *taskbar* untuk menampilkan `PENS Ground Station: LEO Satellite Link Monitor` berdampingan dengan jendela QT GUI utama.
 3. Verifikasi Otomatis dari Terminal (Windows Radioconda):
    ```powershell
-   C:\Users\aryqn\radioconda\python.exe simulasi\verify_grc.py
+   ~\radioconda\python.exe simulasi\verify_grc.py
    ```
