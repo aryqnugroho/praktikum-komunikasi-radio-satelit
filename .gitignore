@@ -5,6 +5,19 @@ __pycache__/
 .venv/
 venv/
 
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+laporan/latex/modul5_satelit_leo.pdf
+
+# Archives
+*.zip
+
 # OS / Editor
 .DS_Store
 Thumbs.db

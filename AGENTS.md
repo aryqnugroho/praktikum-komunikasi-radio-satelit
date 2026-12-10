@@ -1,12 +1,11 @@
 # AGENTS.md — Repository Guide for AI Coding Agents
 
 ## 1. Project Overview
-This repository contains laboratory practicum materials, temporary lab reports, and GNU Radio Companion (GRC) simulation software for the course **Praktikum Sistem Komunikasi Radio dan Satelit** (*Radio & Satellite Communication Systems Practicum*), **4 STr Teknik Telekomunikasi, Politeknik Elektronika Negeri Surabaya (PENS)**.
+This repository contains the GNU Radio Companion (GRC 3.10+) simulation package and formal experiment project report for the **LEO (Low Earth Orbit) Satellite Communication System Simulation** project under the course **Praktikum Sistem Komunikasi Radio dan Satelit** (4 STr Teknik Telekomunikasi, Politeknik Elektronika Negeri Surabaya / PENS).
 
-- **Modules 1–4 (`laporan/Praktikum 1–4.pdf`, `laporan/Lapsem 1–4.pdf`):** Cover foundational GRC workflow, runtime QT GUI controls, signal types (`byte`, `float`, `complex`), Nyquist sampling, AM/FM, LPF/HPF/BPF, digital modulations (ASK/PSK/FSK/QAM), RTL-SDR Blog V4 FM receivers, and custom Embedded Python Blocks.
-- **Module 5 (`modul_5_satelit_leo/`):** A **100% full-software LEO (Low Earth Orbit) satellite communication simulation** designed for indoor labs where VHF RTL-SDR antennas cannot reliably receive live satellites. It bridges prior WBFM, filtering, digital modulation, and Python block concepts to real orbital link phenomena.
-
-> **Current Phase Status:** Phase 1 (working GRC flowgraphs, Python DSP/UI blocks, verification suite, and simulation tutorial) is complete. Phase 2 (authoring the formal Indonesian practicum handout `.docx` / `.pdf` in `laporan/` based on `modul_5_satelit_leo/`) has not been generated yet. Two earlier exploratory Module 5 drafts exist in `laporan/` (`Modul 5 - End-to-End Software-Defined Transceiver & Adaptive Signal Analyzer.pdf` and `Modul_5_RRC_ISI_Tutorial.docx`) and should be preserved unless explicitly asked otherwise.
+- **Simulation (`simulasi/`):** A **100% full-software LEO satellite communication simulation** ($h = 550\text{ km}$) designed for indoor labs where VHF RTL-SDR antennas cannot reliably receive live satellites. It models orbital pass geometry, S-curve Doppler shifts across VHF/UHF/S-Band, slant-range Free-Space Path Loss (FSPL), elevation-scaled rain fade, dual-service payloads (WBFM + BPSK/QPSK telemetry), and automatic/manual Doppler compensation.
+- **Documentation (`docs/`):** Contains the step-by-step Indonesian simulation tutorial (`docs/TUTORIAL_SIMULASI.md`) and 20 organized reference screenshots (`docs/screenshots/`).
+- **Project Report (`laporan/` & `laporan/latex/`):** Contains the compiled Indonesian project experiment report (`.pdf` and `.docx` with monochrome tables and observation sheets) alongside its LaTeX source, Draw.io block diagram, theory plot generator, and Pandoc/python-docx converter.
 
 ---
 
@@ -14,25 +13,33 @@ This repository contains laboratory practicum materials, temporary lab reports, 
 ```text
 .
 ├── AGENTS.md                           # AI agent engineering context (this file)
-├── README.md                           # Human-readable project overview & quick start
-├── .gitignore                          # Excludes Python bytecode caches & OS temp files
-├── laporan/                            # Existing practicum modules (1-4), lab reports (1-4), & earlier Module 5 drafts
-├── fig/                                # Practicum documentation figures
-└── modul_5_satelit_leo/                # Module 5 LEO Satellite GRC Simulation Package
-    ├── percobaan1_leo_wbfm.grc         # Exp 1: WBFM Downlink + LEO Channel + Ground Station Monitor
-    ├── percobaan1_leo_wbfm.py          # Compiled flowgraph output from grcc
-    ├── percobaan2_leo_doppler_telemetry.grc  # Exp 2: Dual-Service (WBFM + BPSK/QPSK) + Doppler Tracking
-    ├── percobaan2_leo_doppler_telemetry.py   # Compiled flowgraph output from grcc
-    ├── epy_leo_channel.py              # Standalone source of Embedded Python Block: LEO Satellite Channel
-    ├── epy_doppler_comp.py             # Standalone source of Embedded Python Block: Doppler Compensator
-    ├── epy_sat_dashboard.py            # Standalone source of Embedded Python Block: PyQt5 Ground Station Monitor
-    ├── verify_grc.py                   # Automated grcc compilation, physics/DSP unit tests, & live GUI smoke test
-    └── TUTORIAL_SIMULASI.md            # Step-by-step Indonesian simulation guide
+├── README.md                           # Detailed Indonesian project overview, screenshots, & quick links
+├── .gitignore                          # Excludes Python bytecode caches, LaTeX temp files, archives, & OS junk
+├── docs/
+│   ├── TUTORIAL_SIMULASI.md            # Step-by-step Indonesian simulation tutorial with screenshots
+│   └── screenshots/                    # 20 clean snake_case simulation & dashboard screenshots
+├── simulasi/                           # LEO Satellite GRC Simulation Package
+│   ├── percobaan1_leo_wbfm.grc         # Exp 1: WBFM Downlink + LEO Channel + Ground Station Monitor
+│   ├── percobaan1_leo_wbfm.py          # Compiled flowgraph output from grcc
+│   ├── percobaan2_leo_doppler_telemetry.grc  # Exp 2: Dual-Service (WBFM + BPSK/QPSK) + Doppler Tracking
+│   ├── percobaan2_leo_doppler_telemetry.py   # Compiled flowgraph output from grcc
+│   ├── epy_leo_channel.py              # Standalone source of Embedded Python Block: LEO Satellite Channel
+│   ├── epy_doppler_comp.py             # Standalone source of Embedded Python Block: Doppler Compensator
+│   ├── epy_sat_dashboard.py            # Standalone source of Embedded Python Block: PyQt5 Ground Station Monitor
+│   └── verify_grc.py                   # Automated grcc compilation, physics/DSP unit tests, & live GUI smoke test
+└── laporan/
+    ├── Laporan Hasil Percobaan Proyek - Simulasi Sistem Komunikasi Satelit LEO Berbasis GNU Radio Companion.pdf
+    ├── Laporan Hasil Percobaan Proyek - Simulasi Sistem Komunikasi Satelit LEO Berbasis GNU Radio Companion.docx
+    └── latex/
+        ├── modul5_satelit_leo.tex      # Formal Indonesian LaTeX report source
+        ├── build_docx.py               # Monochrome F4 DOCX exporter (Pandoc + python-docx)
+        ├── gen_theory_figs.py          # Generates orbital geometry & Doppler/FSPL theory figures
+        └── theory_figs/                # Draw.io system block diagram & matplotlib theory figures
 ```
 
 ---
 
-## 3. Technical Architecture & Invariants (`modul_5_satelit_leo/`)
+## 3. Technical Architecture & Invariants (`simulasi/`)
 
 ### Signal & Frequency Plan (`samp_rate = 240000`, `audio_rate = 48000`)
 - **`samp_rate = 240 kHz`** is chosen as an exact integer multiple of standard `48 kHz` audio (`audio_decimation = 5` in `analog_wfm_rcv`, Nyquist range `±120 kHz`).
@@ -42,7 +49,7 @@ This repository contains laboratory practicum materials, temporary lab reports, 
 - **Experiment 2 (`percobaan2_leo_doppler_telemetry.grc`):**
   - **Channel 1 (Analog WBFM):** Centered at `0 Hz` (Carson BW ~32 kHz).
   - **Channel 2 (Digital Telemetry BPSK/QPSK):** `Random Source (int, 0..4)` → `Chunks to Symbols` → `Repeat (60)` (`Rs = 4 kbaud`) → upconverted to **`+60 kHz`** (`amp = 0.45`), summed with WBFM before `Throttle`.
-  - **Live BPSK ↔ QPSK Switching Trick:** `Random Source` outputs `0..3` and both symbol tables in `mod_scheme` have length 4 (`[-1+0j, 1+0j, -1+0j, 1+0j]` for BPSK; `[-0.7071-0.7071j, ...]` for QPSK) so students can switch modulation live via `QT GUI Chooser` without restarting the flowgraph.
+  - **Live BPSK ↔ QPSK Switching Trick:** `Random Source` outputs `0..3` and both symbol tables in `mod_scheme` have length 4 (`[-1+0j, 1+0j, -1+0j, 1+0j]` for BPSK; `[-0.7071-0.7071j, ...]` for QPSK) so modulation can switch live via `QT GUI Chooser` without restarting the flowgraph.
   - **Anti-Aliasing Margin:** Worst-case S-Band Doppler (`±51.3 kHz`) shifts the `+60 kHz` subcarrier to `60 + 51.3 = 111.3 kHz < 120 kHz` Nyquist limit. **Do not increase the subcarrier above `+65 kHz` or lower `samp_rate` below `240 kHz` without recalculating S-Band aliasing.**
 
 ### Orbital Physics (`epy_leo_channel.py`)
@@ -69,6 +76,8 @@ This repository contains laboratory practicum materials, temporary lab reports, 
    - **Whenever you edit `epy_leo_channel.py`, `epy_doppler_comp.py`, or `epy_sat_dashboard.py`, you MUST re-embed both `_source_code` and the updated `_io_cache` (via `gnuradio.grc.core.utils.epy_block_io.extract`) into both `.grc` files and recompile with `grcc`.**
 4. **Dashboard UI Design Standard:**
    - `epy_sat_dashboard.py` follows a restrained **light-mode scientific RF instrument** aesthetic (`#F4F6F8` canvas, `#FFFFFF` panels with `1px #CBD5E1` borders, `#1D4ED8` engineering accent, `Segoe UI` + tabular `Consolas` readouts). Do not revert to dark neon gradients, rounded pill badges, or decorative effects.
+5. **Report Build Rules (`laporan/latex/`):**
+   - Keep body prose free of em dashes (`—`) and excessive bolding, and keep Word tables strictly monochrome black-and-white (`build_docx.py`).
 
 ---
 
@@ -77,10 +86,17 @@ This repository contains laboratory practicum materials, temporary lab reports, 
 Radioconda is installed at `C:\Users\aryqn\radioconda\`. Run the full verification suite after any edit to Python blocks or `.grc` files:
 
 ```powershell
-C:\Users\aryqn\radioconda\python.exe modul_5_satelit_leo\verify_grc.py
+C:\Users\aryqn\radioconda\python.exe simulasi\verify_grc.py
 ```
 
 `verify_grc.py` performs three checks and must exit with code `0` (`ALL VERIFICATION CHECKS PASSED`):
 1. Compiles both `.grc` files via `C:\Users\aryqn\radioconda\Scripts\grcc.exe`.
 2. Runs orbital physics, FSPL, rain fade, LOS gating, and S-Band QPSK Doppler-lock unit tests.
 3. Launches both compiled flowgraphs with live `PyQt5` QT GUI + `Satellite Ground Station Dashboard` for 3.5 seconds each to verify zero runtime exceptions.
+
+To rebuild the report PDF and DOCX:
+```powershell
+cd laporan\latex; xelatex -interaction=nonstopmode modul5_satelit_leo.tex; xelatex -interaction=nonstopmode modul5_satelit_leo.tex
+Copy-Item -Force modul5_satelit_leo.pdf "..\Laporan Hasil Percobaan Proyek - Simulasi Sistem Komunikasi Satelit LEO Berbasis GNU Radio Companion.pdf"
+cd ..\..; python laporan\latex\build_docx.py
+```

@@ -1,0 +1,1302 @@
+\documentclass[12pt]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.80]
+
+\usepackage[
+  paperwidth=215mm,
+  paperheight=330mm,
+  top=30mm,
+  bottom=30mm,
+  left=30mm,
+  right=30mm,
+  headheight=18pt,
+  headsep=10mm
+]{geometry}
+
+\usepackage[indonesian]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{CodeBg}{HTML}{F5F5F5}
+\definecolor{CodeBorder}{HTML}{888888}
+\definecolor{CodeComment}{HTML}{444444}
+\definecolor{CodeKeyword}{HTML}{000000}
+\definecolor{CodeString}{HTML}{222222}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  pdftitle={Laporan Hasil Percobaan Proyek - Simulasi Sistem Komunikasi Satelit LEO Berbasis GNU Radio Companion},
+  pdfauthor={Praktikum Sistem Komunikasi Radio dan Satelit - PENS}
+}
+
+\captionsetup{
+  font={normalsize},
+  labelfont={bf},
+  textfont={it},
+  justification=centering,
+  skip=5pt
+}
+
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\arrayrulewidth}{0.55pt}
+\renewcommand{\arraystretch}{1.28}
+\sloppy
+\emergencystretch 1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \textbf{\thepage}\hspace{8pt}{\small\textsf{PRAKTIKUM SISTEM KOMUNIKASI RADIO DAN SATELIT}}%
+}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{%
+    \textbf{\thepage}\hspace{8pt}{\small\textsf{PRAKTIKUM SISTEM KOMUNIKASI RADIO DAN SATELIT}}%
+  }
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\titleformat{\section}{\normalfont\fontsize{12}{15}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\fontsize{12}{15}\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+
+\lstdefinestyle{pythoncode}{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{CodeBorder},
+  framerule=0.6pt,
+  numbers=left,
+  numberstyle=\tiny\color{CodeComment},
+  numbersep=6pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  keywordstyle=\color{CodeKeyword}\bfseries,
+  commentstyle=\color{CodeComment}\itshape,
+  stringstyle=\color{CodeString},
+  xleftmargin=12pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=8pt,
+  literate={·}{{\textperiodcentered}}1 {°}{{\textdegree}}1
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==================== JUDUL MODUL ====================
+\begin{center}
+  {\fontsize{14}{18}\selectfont\textbf{Laporan Hasil Percobaan Proyek}}\\[3pt]
+  {\fontsize{14}{18}\selectfont\textbf{Simulasi Sistem Komunikasi Satelit LEO (\textit{Low Earth Orbit}) Berbasis GNU Radio Companion}}
+\end{center}
+\vspace{2pt}
+\noindent\rule{\textwidth}{1.6pt}
+\vspace{6pt}
+
+% ==================== 1. TUJUAN ====================
+\section*{1. Tujuan}
+\begin{enumerate}[label=\alph*., leftmargin=1.8em, itemsep=2pt]
+  \item Memodelkan dan menganalisis karakteristik geometri lintasan satelit \textit{Low Earth Orbit} (LEO), termasuk sudut elevasi, jarak miring (\textit{slant range}), serta fase \textit{Acquisition of Signal} (AOS), \textit{Time of Closest Approach} (TCA), dan \textit{Loss of Signal} (LOS).
+  \item Menganalisis fenomena pergeseran Doppler (\textit{Doppler shift}), perubahan \textit{Free-Space Path Loss} (FSPL), dan redaman hujan (\textit{rain fade}) pada pita frekuensi VHF, UHF, dan S-Band melalui pemodelan \textit{complex baseband equivalent}.
+  \item Merancang, mengimplementasikan, dan menguji simulasi \textit{end-to-end} pemancar-penerima satelit LEO berbasis perangkat lunak penuh (\textit{full-software}) pada GNU Radio Companion (GRC) untuk layanan audio \textit{Wideband FM} (WBFM) dan telemetri digital BPSK/QPSK.
+  \item Mengembangkan dan memvalidasi \textit{Embedded Python Block} terpadu untuk pemodelan kanal satelit, kompensasi Doppler otomatis maupun manual, dan antarmuka pemantauan stasiun bumi (\textit{Ground Station Monitor}).
+\end{enumerate}
+
+% ==================== 2. DASAR TEORI ====================
+\section*{2. Dasar Teori}
+
+\subsection*{2.1 Klasifikasi Orbit Satelit Bumi}
+Dalam sistem komunikasi satelit, ketinggian orbit menentukan kecepatan gerak satelit relatif terhadap stasiun bumi, waktu tunda propagasi (\textit{propagation delay}), redaman lintasan bebas, serta besar pergeseran frekuensi Doppler. Secara umum, orbit satelit melingkar di sekitar Bumi ($R_E = 6.371\text{ km}$) dibagi menjadi tiga kelas utama, yaitu \textit{Low Earth Orbit} (LEO), \textit{Medium Earth Orbit} (MEO), dan \textit{Geostationary Orbit} (GEO). Perbandingan parameter ketiga kelas orbit tersebut dirangkum pada Tabel~1.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan karakteristik orbit satelit LEO, MEO, dan GEO.}
+\label{tab:orbit_classes}
+\begin{tabularx}{\textwidth}{|L{2.5cm}|C{2.4cm}|C{2.3cm}|C{2.3cm}|Y|}
+\hline
+\textbf{Jenis Orbit} & \textbf{Ketinggian ($h$)} & \textbf{Periode Orbit} & \textbf{Delay Pulang-Pergi} & \textbf{Karakteristik Doppler \& Link} \\
+\hline\hline
+LEO (\textit{Low Earth Orbit}) & 160 -- 2.000 km & 90 -- 128 menit & 3 -- 15 ms & Pergeseran Doppler sangat besar; stasiun bumi harus melacak lintasan singkat ($\pm$10 menit). \\
+\hline
+MEO (\textit{Medium Earth Orbit}) & 2.000 -- 35.786 km & 2 -- 12 jam & 70 -- 150 ms & Pergeseran Doppler sedang; dipakai pada sistem navigasi (GPS, Galileo). \\
+\hline
+GEO (\textit{Geostationary Orbit}) & 35.786 km & 23 jam 56 menit & 240 -- 280 ms & Satelit tampak diam relatif terhadap Bumi; Doppler mendekati 0 Hz, tetapi FSPL sangat besar. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Berbeda dengan satelit GEO yang tampak diam di atas khatulistiwa, satelit LEO pada ketinggian simulasi $h = 550\text{ km}$ mengorbit dengan kecepatan tangensial sangat tinggi agar gaya sentrifugal seimbang dengan gravitasi Bumi. Akibatnya, satu kali lintasan di atas stasiun bumi hanya berlangsung singkat. Dalam pengujian laboratorium di dalam ruangan, antena VHF standar milik perangkat RTL-SDR memiliki keterbatasan garis pandang (\textit{line-of-sight}) dan rasio sinyal terhadap derau untuk menangkap pancaran satelit LEO secara langsung. Oleh karena itu, pemodelan berbasis perangkat lunak di GRC dirancang untuk mereplikasi dinamika kanal LEO secara presisi, dengan arsitektur diagram blok sistem \textit{end-to-end} yang ditunjukkan pada Gambar~1.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{theory_figs/fig_teori1_blok_sistem_leo.drawio.png}
+  \caption{Diagram blok sistem komunikasi satelit LEO berbasis \textit{complex baseband equivalent} (pemancar \textit{dual-service} WBFM + BPSK/QPSK, kanal propagasi LEO, serta penerima stasiun bumi dengan kompensasi Doppler dan monitor tautan).}
+  \label{fig:system_block_diagram}
+\end{figure}
+
+\subsection*{2.2 Geometri Lintasan Satelit LEO}
+Hubungan geometris antara pusat Bumi $O$, posisi stasiun bumi (dimodelkan berada di PENS Surabaya), dan posisi sesaat satelit LEO pada orbit melingkar ditunjukkan pada Gambar~2.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{theory_figs/fig_teori2_geometri_leo.png}
+  \caption{Geometri lintasan orbit melingkar satelit LEO terhadap horizon lokal stasiun bumi. \textit{Sumber: Diadaptasi dari model geometri orbit melingkar (Maral, Bousquet, \& Sun, 2020).}}
+  \label{fig:geo_leo}
+\end{figure}
+
+Untuk radius Bumi rata-rata $R_E = 6.371\text{ km}$, konstanta gravitasi geosentris $\mu = 398.600{,}4418\text{ km}^3/\text{s}^2$, dan ketinggian orbit $h$, radius orbit dan kecepatan orbital satelit dirumuskan sebagai:
+\begin{equation}
+  r_{\mathrm{orb}} = R_E + h, \qquad v_{\mathrm{orb}} = \sqrt{\frac{\mu}{r_{\mathrm{orb}}}}, \qquad \omega_{\mathrm{orb}} = \frac{v_{\mathrm{orb}}}{r_{\mathrm{orb}}}
+\end{equation}
+Untuk $h = 550\text{ km}$, diperoleh $r_{\mathrm{orb}} = 6.921\text{ km}$ dan kecepatan orbital $v_{\mathrm{orb}} \approx 7{,}59\text{ km/s}$. Jangkauan pandangan stasiun bumi dibatasi oleh horizon lokal ($\theta = 0^\circ$), yang bersesuaian dengan sudut geosentris maksimum $\psi_{\max}$:
+\begin{equation}
+  \psi_{\max} = \arccos\!\left(\frac{R_E}{r_{\mathrm{orb}}}\right)
+\end{equation}
+Pada $h = 550\text{ km}$, nilai $\psi_{\max} \approx 22{,}96^\circ$. Bila posisi lintasan dinormalisasi dengan parameter $p \in [-1{,}12, +1{,}12]$ dan sudut geosentris sesaat adalah $\psi = p \cdot \psi_{\max}$, maka jarak miring (\textit{slant range}) $d(\psi)$ antara stasiun bumi dan satelit mengikuti aturan kosinus segitiga:
+\begin{equation}
+  d(\psi) = \sqrt{R_E^2 + r_{\mathrm{orb}}^2 - 2 R_E r_{\mathrm{orb}} \cos\psi}
+\end{equation}
+Sementara itu, sudut elevasi $\theta$ terhadap bidang horizon lokal dan kecepatan radial $v_r$ (laju perubahan \textit{slant range} $\mathrm{d}d/\mathrm{d}t$) dihitung melalui persamaan:
+\begin{equation}
+  \theta = \arcsin\!\left(\frac{r_{\mathrm{orb}}\cos\psi - R_E}{d(\psi)}\right), \qquad v_r(\psi) = \frac{R_E r_{\mathrm{orb}} \omega_{\mathrm{orb}} \sin\psi}{d(\psi)}
+\end{equation}
+Terdapat tiga fase penting selama lintasan berlangsung:
+\begin{enumerate}[leftmargin=1.8em, itemsep=1pt]
+  \item AOS (\textit{Acquisition of Signal}): momen saat satelit baru muncul di atas horizon Barat ($p = -1{,}0$, $\theta = 0^\circ$, $d \approx 2.704\text{ km}$). Pada kondisi ini jarak miring paling jauh dan satelit bergerak mendekat ($v_r < 0$).
+  \item TCA (\textit{Time of Closest Approach}) atau Zenith: momen saat satelit berada tepat di atas stasiun bumi ($p = 0{,}0$, $\theta = 90^\circ$, $d = h = 550\text{ km}$). Pada titik ini daya terima mencapai puncak dan kecepatan radial bernilai nol ($v_r = 0$).
+  \item LOS (\textit{Loss of Signal}): momen saat satelit tenggelam melewati horizon Timur ($|p| > 1{,}0$, $\theta < 0^\circ$). Garis pandang terhalang oleh kelengkungan Bumi sehingga komunikasi terputus.
+\end{enumerate}
+
+\subsection*{2.3 Efek Doppler, Kurva-S, dan Kompensasi Doppler}
+Gerak relatif satelit terhadap stasiun bumi menimbulkan pergeseran frekuensi terima yang dikenal sebagai efek Doppler. Jika frekuensi pembawa satelit adalah $f_c$ dan kecepatan cahaya $c = 299.792{,}458\text{ km/s}$, maka pergeseran frekuensi Doppler $f_d$ dinyatakan oleh:
+\begin{equation}
+  f_d = -\frac{v_r}{c} f_c
+\end{equation}
+Ketika satelit mendekat menuju zenith ($p < 0$, \textit{approaching}), jarak miring mengecil ($v_r < 0$) sehingga $f_d$ bernilai positif (frekuensi terima lebih tinggi daripada $f_c$). Sebaliknya, ketika satelit menjauh meninggalkan zenith ($p > 0$, \textit{receding}), jarak miring membesar ($v_r > 0$) sehingga $f_d$ bernilai negatif. Tepat di zenith ($p = 0$), nilai $f_d = 0\text{ Hz}$. Perubahan $f_d$ dari nilai positif maksimum, melintasi nol dengan kemiringan curam di sekitar TCA, menuju nilai negatif maksimum membentuk pola khas menyerupai huruf S yang disebut Kurva-S Doppler, sebagaimana ditunjukkan pada Gambar~3(a).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{theory_figs/fig_teori3_kurva_doppler_fspl.png}
+  \caption{(a) Kurva-S pergeseran Doppler terhadap progres lintasan $p$ dan (b) perubahan FSPL terhadap sudut elevasi pada $h = 550\text{ km}$. \textit{Sumber: Hasil pemodelan analitis mengacu pada Maral dkk. (2020) dan Pratt \& Allnutt (2020).}}
+  \label{fig:doppler_fspl}
+\end{figure}
+
+Di dalam blok pemrosesan sinyal digital dengan laju pencuplikan $f_s$, pergeseran frekuensi $f_d$ diterapkan secara kontinu melalui akumulator fase $\phi[n]$ agar tidak terjadi lonjakan fase antarblok sampel:
+\begin{equation}
+  \phi[n] = \left(\phi[n-1] + \frac{2\pi f_d}{f_s}\right) \bmod 2\pi, \qquad y_{\mathrm{ch}}[n] = g \cdot x[n] \cdot e^{j\phi[n]}
+\end{equation}
+Pada sisi penerima, kompensasi Doppler bekerja dengan mengalikan sinyal terima dengan osilator kompleks berfrekuensi kebalikan $-f_{\mathrm{corr}}$:
+\begin{equation}
+  y_{\mathrm{comp}}[n] = y_{\mathrm{rx}}[n] \cdot e^{-j\phi_{\mathrm{comp}}[n]}, \qquad \phi_{\mathrm{comp}}[n] = \phi_{\mathrm{comp}}[n-1] + \frac{2\pi f_{\mathrm{corr}}}{f_s}
+\end{equation}
+Jika $f_{\mathrm{corr}} = f_d$ (\textit{AUTO-TRACK ON}), pergeseran Doppler ternetralkan sehingga spektrum kembali terkunci di frekuensi nominalnya. Jika $f_{\mathrm{corr}} \neq f_d$, masih tersisa kesalahan frekuensi $\Delta f = f_d - f_{\mathrm{corr}}$ yang menyebabkan perputaran fase kontinu $\Delta\phi(t) = 2\pi \Delta f\,t$ pada diagram konstelasi.
+
+\subsection*{2.4 \textit{Link Budget}, FSPL, Redaman Hujan, AWGN, dan Estimasi SNR}
+Perbandingan parameter propagasi ketiga pita frekuensi satelit yang disimulasikan dalam proyek ini dirangkum pada Tabel~2.
+
+\begin{table}[H]
+\centering
+\caption{Parameter teoretis kanal orbit LEO ($h = 550\text{ km}$) untuk pita VHF, UHF, dan S-Band.}
+\label{tab:band_params}
+\begin{tabularx}{\textwidth}{|L{2.7cm}|C{2.2cm}|C{2.7cm}|C{2.8cm}|Y|}
+\hline
+\textbf{Pita Frekuensi} & \textbf{$f_c$ Simulasi} & \textbf{Doppler Maks. ($\theta = 0^\circ$)} & \textbf{FSPL (Zenith -- Horizon)} & \textbf{Sensitivitas Hujan ($\alpha_{\mathrm{band}}$)} \\
+\hline\hline
+VHF (ISS/CubeSat) & 145,8 MHz & $\pm 3{,}40\text{ kHz}$ & 130,5 -- 144,4 dB & Rendah ($0{,}15$) \\
+\hline
+UHF (CubeSat) & 437,0 MHz & $\pm 10{,}20\text{ kHz}$ & 140,1 -- 153,9 dB & Sedang ($0{,}40$) \\
+\hline
+S-Band (Telemetri) & 2.200,0 MHz & $\pm 51{,}27\text{ kHz}$ & 154,1 -- 167,9 dB & Tinggi ($1{,}00$) \\
+\hline
+\end{tabularx}
+\end{table}
+
+Redaman lintasan ruang bebas (\textit{Free-Space Path Loss}, FSPL) bergantung pada jarak miring $d_{\mathrm{km}}$ dan frekuensi kerja $f_{\mathrm{MHz}}$ (Pratt \& Allnutt, 2020):
+\begin{equation}
+  \mathrm{FSPL}_{\mathrm{dB}} = 20\log_{10}(d_{\mathrm{km}}) + 20\log_{10}(f_{\mathrm{MHz}}) + 32{,}45
+\end{equation}
+Selisih redaman antara posisi horizon ($d \approx 2.704\text{ km}$) dan zenith ($d = 550\text{ km}$) adalah $\Delta\mathrm{FSPL} = \mathrm{FSPL}(d) - \mathrm{FSPL}(h)$, yang bernilai sekitar $13{,}8\text{ dB}$ untuk semua pita, seperti terlihat pada Gambar~3(b).
+
+Selain FSPL, sinyal satelit yang melintasi troposfer mengalami penyerapan dan hamburan oleh butiran air hujan. Menurut rekomendasi ITU-R P.838-3, redaman spesifik hujan mengikuti hukum pangkat $\gamma_R = k R^\alpha\text{ (dB/km)}$ terhadap laju curah hujan $R\text{ (mm/h)}$ dengan koefisien $k$ dan $\alpha$ yang meningkat tajam terhadap frekuensi. Pada lintasan miring (ITU-R P.618), panjang lintasan efektif di dalam lapisan hujan bertambah sebanding dengan $1/\sin\theta$. Dalam blok kanal proyek ini, efek tersebut dimodelkan melalui parameter redaman zenith $L_{\mathrm{rain,zenith}}$ (\textit{slider} \texttt{rain\_db}) dan faktor sensitivitas pita $\alpha_{\mathrm{band}}$:
+\begin{equation}
+  L_{\mathrm{rain}}(\theta) = \min\!\left(\frac{L_{\mathrm{rain,zenith}} \cdot \alpha_{\mathrm{band}}}{\sin(\max(\theta, 5^\circ))},\; 30{,}0\right)\text{ dB}
+\end{equation}
+Penguatan linier amplitudo baseband akibat variasi $\Delta\mathrm{FSPL}$ dan $L_{\mathrm{rain}}$ adalah $g = 10^{-(\Delta\mathrm{FSPL} + L_{\mathrm{rain}})/20}$. Sinyal kemudian dijumlahkan dengan derau termal \textit{Additive White Gaussian Noise} (AWGN) beramplitudo $A_{\mathrm{noise}}$ (\texttt{noise\_amp}). Pada monitor stasiun bumi, estimasi \textit{Signal-to-Noise Ratio} (SNR) dihitung dari rasio tegangan \textit{Root Mean Square} (RMS) sinyal setelah filter LPF terhadap lantai derau:
+\begin{equation}
+  \mathrm{SNR}_{\mathrm{dB}} = 20\log_{10}\!\left(\frac{V_{\mathrm{RMS,RX}}}{\max(0{,}35\,A_{\mathrm{noise}},\, 10^{-4})}\right)
+\end{equation}
+Ambang batas \textit{lock} ditetapkan pada $\mathrm{SNR} \ge +8\text{ dB}$ (\texttt{AOS $\cdot$ LOCKED}); jika turun di bawah $+8\text{ dB}$, status berubah menjadi \texttt{AOS $\cdot$ DEGRADED}.
+
+\subsection*{2.5 Pemodelan \textit{Complex Baseband Equivalent} dan Transmisi \textit{Dual-Service}}
+Untuk mensimulasikan pembawa ratusan megahertz hingga gigahertz pada komputer standar tanpa membutuhkan laju pencuplikan orde gigahertz, digunakan pendekatan \textit{complex baseband equivalent}. Laju pencuplikan utama ditetapkan sebesar $f_s = 240\text{ kHz}$ karena merupakan kelipatan bulat tepat dari laju audio standar $48\text{ kHz}$ ($240\text{ kHz} / 5 = 48\text{ kHz}$) sekaligus menyediakan rentang Nyquist $\pm 120\text{ kHz}$.
+
+Pada Percobaan~2, dua layanan digabungkan dalam satu kanal (\textit{frequency-division multiplexing}):
+\begin{enumerate}[leftmargin=1.8em, itemsep=1pt]
+  \item Kanal Audio WBFM (pusat $0\text{ Hz}$): modulasi FM pita lebar dengan deviasi puncak $\Delta f = 15\text{ kHz}$ dan frekuensi nada audio maksimum $f_m \approx 1\text{--}3\text{ kHz}$ memiliki lebar pita Carson $B_T \approx 2(\Delta f + f_m) \approx 32\text{--}36\text{ kHz}$, menempati pita sekitar $\pm 20\text{ kHz}$ dan disaring di penerima oleh LPF berfrekuensi potong $25\text{ kHz}$.
+  \item Kanal Telemetri Digital BPSK/QPSK (subpembawa $+60\text{ kHz}$): sumber acak bilangan bulat ($0\dots 3$) dipetakan ke simbol kompleks dan diulang $60\times$ sehingga laju simbolnya $R_s = 240.000 / 60 = 4\text{ kbaud}$, lalu digeser ke $+60\text{ kHz}$. Pada kasus Doppler terburuk di S-Band ($+51{,}3\text{ kHz}$), spektrum subpembawa bergeser ke $60 + 51{,}3 = 111{,}3\text{ kHz} < 120\text{ kHz}$, sehingga sistem sepenuhnya bebas dari \textit{aliasing}.
+\end{enumerate}
+Agar pergantian modulasi antara BPSK dan QPSK dapat dilakukan secara langsung (\textit{live}) melalui \texttt{QT GUI Chooser} tanpa menghentikan aliran grafik, blok \texttt{Random Source} tetap mengeluarkan empat nilai ($0, 1, 2, 3$), sedangkan tabel simbol BPSK didefinisikan berpanjang empat elemen berulang \texttt{[-1+0j, 1+0j, -1+0j, 1+0j]} dan QPSK memakai \texttt{[-0.7071-0.7071j, -0.7071+0.7071j, 0.7071-0.7071j, 0.7071+0.7071j]}.
+
+\subsection*{2.6 Glosarium Istilah pada GUI GRC dan \textit{Ground Station Monitor}}
+Seluruh label kontrol, jendela plot GRC, dan parameter telemetri pada layar pemantauan dijelaskan pada Tabel~3 sebagai acuan pengujian sistem.
+
+\begin{longtable}{|L{3.7cm}|L{3.0cm}|L{7.4cm}|}
+\caption{Daftar istilah parameter kontrol, instrumen grafik GRC, dan indikator \textit{Ground Station Monitor}.}
+\label{tab:glossary} \\
+\hline
+\textbf{Istilah / Kontrol} & \textbf{Lokasi} & \textbf{Arti Teknis dan Fungsi dalam Simulasi} \\
+\hline\hline
+\endfirsthead
+\hline
+\textbf{Istilah / Kontrol} & \textbf{Lokasi} & \textbf{Arti Teknis dan Fungsi dalam Simulasi} \\
+\hline\hline
+\endhead
+\texttt{band\_fc} (VHF / UHF / S-Band) & QT GUI Chooser & Memilih frekuensi pembawa ekuivalen ($145{,}8\text{ MHz}$, $437{,}0\text{ MHz}$, atau $2{,}2\text{ GHz}$) yang menentukan besar pergeseran Doppler, FSPL, dan sensitivitas redaman hujan. \\
+\hline
+\texttt{auto\_pass} (Auto-Pass / Manual) & QT GUI Chooser & Mengatur pergerakan satelit otomatis satu siklus penuh setiap $30\text{ detik}$ atau dikunci pada nilai \textit{slider} manual. \\
+\hline
+\texttt{pass\_pos} ($-1{,}1$ s.d. $+1{,}1$) & QT GUI Range & Posisi lintasan satelit ternormalisasi: $|p|>1$ berarti LOS, $p=-1$ adalah AOS Barat, $p=0$ adalah Zenith ($90^\circ$), dan $p=+1$ adalah LOS Timur. \\
+\hline
+\texttt{rain\_db} ($0$ s.d. $12\text{ dB}$) & QT GUI Range & Redaman hujan acuan di arah zenith ($90^\circ$); nilai redaman aktual pada lintasan miring meningkat seiring mengecilnya sudut elevasi. \\
+\hline
+\texttt{noise\_amp} ($0$ s.d. $0{,}4$) & QT GUI Range & Amplitudo derau Gaussian (AWGN) pada kanal penerima untuk menguji ketahanan SNR audio dan konstelasi digital. \\
+\hline
+\texttt{audio\_freq} \& \texttt{volume} & QT GUI Range & Frekuensi nada kosinus uji ($300\text{--}3000\text{ Hz}$) pada pemancar WBFM serta penguatan volume ke \textit{Audio Sink}. \\
+\hline
+\texttt{tracking\_enable} & QT GUI Chooser (Perc.~2) & Memilih mode kompensasi Doppler: \texttt{AUTO-TRACK ON} (penguncian koheren otomatis) atau \texttt{OFF / Manual Tuning}. \\
+\hline
+\texttt{manual\_offset} & QT GUI Range (Perc.~2) & Penggeser frekuensi koreksi manual ($\pm 60\text{ kHz}$) ketika kompensasi otomatis dimatikan. \\
+\hline
+\texttt{mod\_scheme} & QT GUI Chooser (Perc.~2) & Pemilihan skema modulasi telemetri subpembawa $+60\text{ kHz}$ secara \textit{live} antara BPSK dan QPSK. \\
+\hline
+\texttt{QT GUI Waterfall Sink} & Tab Spektrum & Spektrogram 2D (frekuensi vs waktu) dengan skala warna daya sinyal; memperlihatkan Kurva-S pergeseran Doppler. \\
+\hline
+\texttt{QT GUI Frequency Sink} & Tab Spektrum & Grafik rapat spektrum daya sesaat (dB vs kHz) untuk membandingkan spektrum sebelum dan sesudah kompensasi Doppler. \\
+\hline
+\texttt{QT GUI Constellation Sink} & Tab Konstelasi & Diagram bidang I/Q (\textit{In-phase} vs \textit{Quadrature}) untuk mengamati penyebaran derau dan rotasi fase akibat sisa Doppler. \\
+\hline
+\texttt{QT GUI Time Sink} \& \texttt{Number Sink} & Tab Audio \& Metrik & Grafik gelombang audio terdemodulasi terhadap waktu (ms) serta meter batang numerik nilai Doppler (Hz) dan sudut elevasi ($^\circ$). \\
+\hline
+\texttt{AOS $\cdot$ LOCKED} / \texttt{DEGRADED} / \texttt{LOS} & Header Monitor & Status tautan satelit: hijau jika satelit di atas horizon dengan $\mathrm{SNR}\ge 8\text{ dB}$, jingga jika $\mathrm{SNR}<8\text{ dB}$, merah jika satelit di bawah horizon. \\
+\hline
+\textit{Radial Velocity} ($\mathrm{km/s}$) & Panel Geometri & Laju perubahan jarak miring; bernilai negatif saat satelit mendekat (\textit{Approach}) dan positif saat menjauh (\textit{Recede}). \\
+\hline
+\textit{Slant Rain Loss} \& \textit{RX RMS} & Panel Link Budget & Redaman hujan aktual sepanjang lintasan miring (dB) serta tegangan RMS sinyal RF setelah filter LPF (V). \\
+\hline
+\end{longtable}
+
+% ==================== 3. INTEGRASI DARI MODUL 1-4 ====================
+\section*{3. Integrasi Pengembangan dari Modul 1--4}
+Proyek simulasi satelit LEO pada Modul~5 merupakan pengembangan terpadu dari konsep pemrosesan sinyal yang telah dipraktikkan pada Modul~1 hingga Modul~4, sebagaimana dipetakan pada Tabel~4.
+
+\begin{table}[H]
+\centering
+\caption{Pemetaan integrasi konsep Modul 1--4 ke dalam sistem simulasi satelit LEO Modul 5.}
+\label{tab:integration}
+\begin{tabularx}{\textwidth}{|L{2.6cm}|L{4.7cm}|Y|}
+\hline
+\textbf{Modul Sumber} & \textbf{Konsep Dasar Sebelumnya} & \textbf{Implementasi pada Modul 5 (Satelit LEO)} \\
+\hline\hline
+Modul 1 (Dasar GRC) & \texttt{Variable}, \texttt{QT GUI Range}, \texttt{QT GUI Chooser}, \texttt{Throttle}, serta konversi tipe port. & Pengaturan pita frekuensi, posisi orbit, \textit{rain fade}, dan modulasi secara \textit{runtime}; pembatasan laju CPU dengan \texttt{Throttle} $240\text{ kHz}$. \\
+\hline
+Modul 2 (DSP \& Modulasi) & Teorema Nyquist, modulasi FM, LPF, \texttt{Fast Noise Source}, BPSK, dan QPSK. & Multiplexing WBFM ($0\text{ Hz}$) dan BPSK/QPSK ($+60\text{ kHz}$) bebas \textit{aliasing}, penyaringan kanal LPF, serta analisis konstelasi terhadap AWGN. \\
+\hline
+Modul 3 (Penerima FM) & \texttt{WBFM Receive}, desimasi bertingkat, \texttt{Multiply Const}, dan \texttt{Audio Sink}. & Mengganti \texttt{RTL-SDR Source} dengan rantai pemancar \texttt{WBFM Transmit} + kanal LEO virtual agar penerima WBFM ($240\text{k} \to 48\text{k}$) berjalan di dalam ruang. \\
+\hline
+Modul 4 (Blok Python) & \texttt{gr.sync\_block} kustom dan pop-up indikator GUI berbasis Python. & Tiga blok Python terpadu: \texttt{LEO Satellite Channel}, \texttt{Doppler Compensator}, dan instrumen visual \texttt{PyQt5} \textit{Ground Station Monitor}. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ==================== 4. LANGKAH PERCOBAAN ====================
+\section*{4. Langkah Percobaan}
+
+\subsection*{4.1 Persiapan Lingkungan Simulasi}
+Seluruh rangkaian simulasi berada pada direktori \texttt{modul\_5\_satelit\_leo/} dan kompatibel dengan GNU Radio Companion versi 3.10+ baik pada sistem operasi Windows (Radioconda) maupun Linux di laboratorium (\texttt{gnuradio-companion 3.10.5.1}):
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item Buka aplikasi GNU Radio Companion melalui menu Start pada Windows (Radioconda) atau mengetikkan \texttt{gnuradio-companion} pada terminal Linux.
+  \item Buka berkas \texttt{percobaan1\_leo\_wbfm.grc} terlebih dahulu melalui menu \textit{File} $\rightarrow$ \textit{Open}.
+  \item Pastikan tidak terdapat tanda panah penghubung berwarna merah pada lembar diagram alir.
+\end{enumerate}
+
+\subsection*{4.2 Percobaan 1: Simulasi Downlink Audio WBFM dan Kanal Lintasan Satelit LEO}
+Percobaan~1 berfokus pada pengamatan tiga fenomena utama kanal satelit LEO, yaitu \textit{Doppler Shift}, perubahan \textit{FSPL}, dan \textit{Rain Fade}, terhadap sinyal downlink audio WBFM. Susunan parameter blok utama ditunjukkan pada Tabel~5, sedangkan diagram alir lengkap rangkaian diperlihatkan pada Gambar~4 dan Gambar~5.
+
+\begin{table}[H]
+\centering
+\caption{Daftar blok dan parameter utama pada \texttt{percobaan1\_leo\_wbfm.grc}.}
+\label{tab:params_p1}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|L{3.5cm}|Y|}
+\hline
+\textbf{Blok / ID} & \textbf{Parameter Utama} & \textbf{Keterangan Fungsi} \\
+\hline\hline
+\texttt{Options} & \texttt{Generate Options: QT GUI} & Konfigurasi antarmuka grafis simulasi. \\
+\hline
+\texttt{Variable} (\texttt{samp\_rate}, \texttt{audio\_rate}) & \texttt{240000}, \texttt{48000} & Laju pencuplikan baseband $240\text{ kHz}$ dan audio $48\text{ kHz}$. \\
+\hline
+\texttt{Signal Source} & \texttt{float}, \texttt{Cosine}, \texttt{freq: audio\_freq}, \texttt{amp: 0.8} & Membangkitkan sinyal nada uji informasi audio pada laju $48\text{ kHz}$. \\
+\hline
+\texttt{WBFM Transmit} & \texttt{audio\_rate: 48k}, \texttt{quad\_rate: 240k}, \texttt{max\_dev: 15k} & Memodulasi sinyal audio menjadi sinyal kompleks FM pita lebar ($\text{BW} \approx 32\text{ kHz}$). \\
+\hline
+\texttt{Throttle} & \texttt{complex}, \texttt{240k} & Menjaga laju aliran sampel agar beban CPU tetap stabil. \\
+\hline
+\texttt{LEO Satellite Channel} (\texttt{epy\_block}) & \texttt{orbit\_km: 550}, \texttt{pass\_duration: 30} & Menerapkan Doppler, $\Delta\text{FSPL}$, \textit{rain fade}, dan gerbang AOS/LOS. \\
+\hline
+\texttt{Fast Noise Source} + \texttt{Add} & \texttt{Gaussian}, \texttt{amp: noise\_amp} & Menambahkan derau termal AWGN pada kanal penerima. \\
+\hline
+\texttt{Low Pass Filter} & \texttt{Complex->Complex}, \texttt{cutoff: 25k}, \texttt{width: 5k}, \texttt{Hamming} & Menyaring pita audio WBFM di sekitar $0\text{ Hz}$ sebelum demodulasi. \\
+\hline
+\texttt{WBFM Receive} + \texttt{Multiply Const} + \texttt{Audio Sink} & \texttt{quad\_rate: 240k}, \texttt{audio\_decimation: 5}, \texttt{const: volume} & Mendemodulasi sinyal WBFM kembali ke $48\text{ kHz}$ untuk speaker dan \textit{Time Sink}. \\
+\hline
+\texttt{RMS} + \texttt{Satellite Ground Station Dashboard} & \texttt{Alpha: 0.001} & Mengukur RMS sinyal terima dan menampilkan visualisasi instrumen PyQt5 stasiun bumi. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../docs/screenshots/bd_p1_1.jpeg}
+  \caption{Diagram alir Percobaan 1 bagian kiri: kontrol QT GUI, pemancar WBFM, blok \texttt{LEO Satellite Channel}, dan penjumlahan derau AWGN.}
+  \label{fig:bd_p1_1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../docs/screenshots/bd_p1_2.jpeg}
+  \caption{Diagram alir Percobaan 1 bagian kanan: sink spektrum/\textit{waterfall}, filter LPF, demodulator \texttt{WBFM Receive}, \texttt{Audio Sink}, dan blok visual \texttt{Satellite Ground Station Dashboard}.}
+  \label{fig:bd_p1_2}
+\end{figure}
+
+\subsubsection*{4.2.1 Kode Sumber Embedded Python Block: \texttt{LEO Satellite Channel} (\texttt{epy\_leo\_channel.py})}
+Kode Python berikut mengimplementasikan perhitungan geometri orbit LEO, pergeseran Doppler kontinu, selisih FSPL, redaman hujan lintasan miring, dan gerbang AOS/LOS. Adapun kode lengkap blok \texttt{Satellite Ground Station Dashboard} (\texttt{epy\_sat\_dashboard.py}) menggunakan \texttt{PyQt5} (\texttt{QWidget}, \texttt{QPainter}, \texttt{QTimer}, dan \texttt{threading.Lock}) disertakan pada Lampiran~1.
+
+\begin{lstlisting}[style=pythoncode]
+import math
+import numpy as np
+from gnuradio import gr
+
+class blk(gr.sync_block):
+    """LEO Satellite Channel: Doppler Shift, Slant-Range FSPL, Rain Fade & AOS/LOS Gate."""
+
+    def __init__(self, samp_rate=240000.0, fc_mhz=145.8, orbit_km=550.0,
+                 auto_pass=1, pass_pos=0.0, pass_duration=30.0, rain_db=0.0):
+        gr.sync_block.__init__(
+            self,
+            name='LEO Satellite Channel',
+            in_sig=[np.complex64],
+            out_sig=[np.complex64, np.float32, np.float32],
+        )
+        self.samp_rate = float(samp_rate)
+        self.fc_mhz = float(fc_mhz)
+        self.orbit_km = float(orbit_km)
+        self.auto_pass = int(auto_pass)
+        self.pass_pos = float(pass_pos)
+        self.pass_duration = float(pass_duration)
+        self.rain_db = float(rain_db)
+        self._phase = 0.0
+        self._sim_time = 0.0
+
+    def work(self, input_items, output_items):
+        in_rf = input_items[0]
+        out_rf, out_doppler, out_elev = output_items[0], output_items[1], output_items[2]
+        n = len(in_rf)
+        if n == 0:
+            return 0
+
+        sr = max(float(self.samp_rate), 1.0)
+        fc_mhz = max(float(self.fc_mhz), 1.0)
+        alt_km = max(float(self.orbit_km), 200.0)
+        r_earth, mu_earth, c_km = 6371.0, 398600.4418, 299792.458
+
+        r_orb = r_earth + alt_km
+        w_orb = math.sqrt(mu_earth / r_orb) / r_orb
+        psi_max = math.acos(r_earth / r_orb)
+
+        if int(self.auto_pass) == 1:
+            dur = max(float(self.pass_duration), 5.0)
+            self._sim_time += n / sr
+            p = -1.12 + 2.24 * ((self._sim_time % dur) / dur)
+        else:
+            p = float(self.pass_pos)
+
+        if abs(p) > 1.0:
+            elev_deg, doppler_hz = -10.0, 0.0
+            out_rf[:] = 0.0 + 0.0j
+        else:
+            psi = p * psi_max
+            slant_km = math.sqrt(r_earth**2 + r_orb**2 - 2.0*r_earth*r_orb*math.cos(psi))
+            sin_el = max(-1.0, min(1.0, (r_orb*math.cos(psi) - r_earth) / slant_km))
+            elev_deg = math.degrees(math.asin(sin_el))
+            v_radial = (r_earth * r_orb * w_orb * math.sin(psi)) / slant_km
+            doppler_hz = -(v_radial / c_km) * (fc_mhz * 1e6)
+
+            fspl_db = 20.0*math.log10(slant_km) + 20.0*math.log10(fc_mhz) + 32.45
+            fspl_zenith = 20.0*math.log10(alt_km) + 20.0*math.log10(fc_mhz) + 32.45
+            delta_fspl = max(0.0, fspl_db - fspl_zenith)
+
+            alpha_rain = 0.15 if fc_mhz < 250.0 else (0.40 if fc_mhz < 1000.0 else 1.00)
+            rain_loss = min((max(float(self.rain_db), 0.0)*alpha_rain) /
+                            math.sin(math.radians(max(elev_deg, 5.0))), 30.0)
+            gain = 10.0 ** (-(delta_fspl + rain_loss) / 20.0)
+
+            dphi = 2.0 * np.pi * doppler_hz / sr
+            phases = self._phase + dphi * np.arange(1, n + 1, dtype=np.float64)
+            self._phase = float(phases[-1] % (2.0 * np.pi))
+            out_rf[:] = (in_rf * (gain * np.exp(1j * phases))).astype(np.complex64)
+
+        out_doppler[:] = np.float32(doppler_hz)
+        out_elev[:] = np.float32(elev_deg)
+        return n
+\end{lstlisting}
+
+\subsubsection*{4.2.2 Langkah Pengujian dan Pengamatan Percobaan 1}
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt]
+  \item Menjalankan simulasi: klik ikon segitiga hijau \textit{Execute the flow graph} (atau tekan tombol \texttt{F6}). Dua jendela akan terbuka: jendela utama QT GUI GRC dan jendela \textit{PENS Ground Station (LEO Pass \& Link Monitor)}.
+  \item Skenario 1A (Mengamati Kurva-S Doppler pada \textit{Auto-Pass}):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Pastikan \texttt{Mode Lintasan = Auto-Pass (30s)} dan pilih \texttt{Pita Frekuensi Satelit = S-Band 2.2 GHz (Telemetry)}.
+    \item Buka tab \texttt{Waterfall \& Spektrum RF (Kurva-S Doppler)} dan amati selama 15--30 detik. Jejak spektrum WBFM akan bergeser dari sisi kanan ($+51{,}3\text{ kHz}$), melintasi pusat $0\text{ Hz}$ tepat saat Zenith, lalu bergeser ke sisi kiri ($-51{,}3\text{ kHz}$) membentuk kurva huruf S.
+    \item Amati secara bersamaan perubahan pada jendela \textit{LEO Pass \& Link Monitor}: saat mendekati Zenith, \textit{Slant Range} menyusut dari $\approx 2.704\text{ km}$ menjadi $550\text{ km}$, FSPL turun $\approx 13{,}8\text{ dB}$, dan estimasi SNR mencapai puncak. Ketika satelit melewati horizon ($|p| > 1$), status berubah menjadi \texttt{LOS $\cdot$ BELOW HORIZON} dan audio terputus.
+  \end{enumerate}
+  \item Skenario 1B (Membandingkan Pita VHF, UHF, dan S-Band pada Mode \textit{Manual Slider}):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Ubah \texttt{Mode Lintasan} ke \texttt{Manual Slider}, lalu geser \texttt{Posisi Lintasan Manual} ke \texttt{-0.85} (elevasi rendah $3{,}7^\circ$, mendekati horizon Barat), dengan \texttt{Redaman Hujan = 0 dB} dan \texttt{Noise AWGN = 0.05}.
+    \item Pada kondisi awal pita VHF $145{,}8\text{ MHz}$, perhatikan tampilan monitor dan grafik spektrum pada Gambar~6 dan Gambar~7: posisi satelit tampak berada di dekat horizon Barat (\textit{Slant Range} $2.320{,}5\text{ km}$), dengan pergeseran Doppler hanya sekitar $+3{,}39\text{ kHz}$ (\textit{Approach}).
+    \item Buka tab \texttt{Audio WBFM \& Metrik Orbit} (Gambar~8): karena pergeseran $+3{,}39\text{ kHz}$ masih jauh lebih kecil dari lebar pita filter penerima LPF ($f_c = 25\text{ kHz}$), sinyal WBFM lolos seluruhnya dan gelombang audio sinus $1\text{ kHz}$ terdengar bersih.
+    \item Pindahkan pilihan pita ke UHF $437{,}0\text{ MHz}$ (Gambar~9 dan Gambar~10): puncak spektrum bergeser ke kanan sebesar $+10{,}16\text{ kHz}$. Sinyal masih berada di dalam batas pita LPF $25\text{ kHz}$ sehingga nada audio $1\text{ kHz}$ masih dapat didemodulasi dan terdengar.
+    \item Pindahkan pilihan pita ke S-Band $2{,}2\text{ GHz}$ (Gambar~11 dan Gambar~12): pergeseran Doppler melonjak hingga $+51{,}16\text{ kHz}$ sehingga seluruh spektrum WBFM terlempar jauh keluar dari pita lolos LPF $\pm 25\text{ kHz}$. Pada tab audio, gelombang sinus $1\text{ kHz}$ hilang berubah menjadi derau meskipun sinyal RF terlihat jelas di \textit{Spektrum Frekuensi RX}.
+  \end{enumerate}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_dash_manual_085.jpeg}
+    \caption{Pengujian Percobaan 1 pada posisi manual \texttt{pass\_pos = -0.85} (elevasi $3{,}7^\circ$, pita VHF $145{,}8\text{ MHz}$, \textit{Doppler Shift} $+3{,}39\text{ kHz}$, SNR $+22{,}7\text{ dB}$).}
+    \label{fig:p1_manual085}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_vhf_spec.jpeg}
+    \caption{Tampilan \textit{Waterfall} dan \textit{Spektrum Frekuensi RX} pada pita VHF $145{,}8\text{ MHz}$ saat \texttt{pass\_pos = -0.85} (geser $+3{,}39\text{ kHz}$).}
+    \label{fig:p1_vhf_spec}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_vhf_audio.jpeg}
+    \caption{Hasil demodulasi audio WBFM pada pita VHF $145{,}8\text{ MHz}$: spektrum lolos LPF $25\text{ kHz}$ sehingga gelombang audio $1\text{ kHz}$ terdengar jernih.}
+    \label{fig:p1_vhf_audio}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_uhf_spec.jpeg}
+    \caption{Tampilan \textit{Waterfall} dan \textit{Spektrum Frekuensi RX} pada pita UHF $437{,}0\text{ MHz}$ saat \texttt{pass\_pos = -0.85} (geser $+10{,}16\text{ kHz}$).}
+    \label{fig:p1_uhf_spec}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_uhf_audio.jpeg}
+    \caption{Hasil demodulasi audio WBFM pada pita UHF $437{,}0\text{ MHz}$: pergeseran $+10{,}16\text{ kHz}$ masih lolos LPF $25\text{ kHz}$ sehingga audio tetap terdengar.}
+    \label{fig:p1_uhf_audio}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_sband_spec.jpeg}
+    \caption{Tampilan \textit{Waterfall} dan \textit{Spektrum Frekuensi RX} pada pita S-Band $2{,}2\text{ GHz}$ saat \texttt{pass\_pos = -0.85} (tergeser ke sekitar $+51{,}16\text{ kHz}$).}
+    \label{fig:p1_sband_spec}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p1_sband_audio.jpg}
+    \caption{Hasil demodulasi audio WBFM pada pita S-Band $2{,}2\text{ GHz}$: spektrum terlempar di luar batas LPF $\pm 25\text{ kHz}$ sehingga audio rusak meskipun sinyal RF masih ada.}
+    \label{fig:p1_sband_audio}
+  \end{figure}
+
+  \item Skenario 1C (Menguji Efek Redaman Hujan atau \textit{Rain Fade} Antar Pita Frekuensi):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Tetap pada mode \texttt{Manual Slider}, atur \texttt{Posisi Lintasan Manual} ke \texttt{-0.60} (elevasi $12{,}0^\circ$, \textit{Slant Range} $1.687{,}4\text{ km}$) dan naikkan \texttt{Redaman Hujan Zenith} ke \texttt{8.0 dB}.
+    \item Amati pita VHF $145{,}8\text{ MHz}$ pada jendela \textit{LEO Pass \& Link Monitor} (Gambar~13): muncul arsir zona troposfer biru muda di dekat horizon, nilai \textit{Slant Rain Loss} hanya sebesar $5{,}78\text{ dB}$, tegangan \textit{RX Baseband RMS} masih kuat ($0{,}1681\text{ V}$), dan SNR bernilai $+19{,}6\text{ dB}$ (\texttt{AOS $\cdot$ LOCKED}).
+    \item Pindahkan ke pita UHF $437{,}0\text{ MHz}$ (Gambar~14): pada sudut elevasi dan curah hujan yang sama, \textit{Slant Rain Loss} meningkat menjadi $15{,}41\text{ dB}$ akibat faktor sensitivitas frekuensi yang lebih tinggi ($\alpha_{\mathrm{band}} = 0{,}40$), sehingga RMS turun ke $0{,}0587\text{ V}$ dan SNR menyusut ke $+10{,}5\text{ dB}$ (mendekati ambang $+8\text{ dB}$).
+    \item Pindahkan ke pita S-Band $2{,}2\text{ GHz}$ (Gambar~15): redaman hujan mencapai batas maksimum $30{,}00\text{ dB}$ ($\alpha_{\mathrm{band}} = 1{,}00$ pada lintasan miring $12^\circ$), membuat tegangan RMS jatuh ke $0{,}0218\text{ V}$ dan SNR merosot hingga $+1{,}9\text{ dB}$ sehingga status tautan berubah menjadi \texttt{AOS $\cdot$ DEGRADED}.
+  \end{enumerate}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{../../docs/screenshots/p1_rain_vhf.jpeg}
+    \caption{Kondisi \textit{Rain Fade} (\texttt{rain\_db = 8 dB}, \texttt{pass\_pos = -0.60}, El $12{,}0^\circ$) pada pita VHF $145{,}8\text{ MHz}$: \textit{Slant Rain Loss} terukur $5{,}78\text{ dB}$ dan tautan tetap \texttt{AOS $\cdot$ LOCKED} (SNR $+19{,}6\text{ dB}$).}
+    \label{fig:p1_rain_vhf}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{../../docs/screenshots/p1_rain_uhf.jpeg}
+    \caption{Kondisi \textit{Rain Fade} (\texttt{rain\_db = 8 dB}, El $12{,}0^\circ$) pada pita UHF $437{,}0\text{ MHz}$: \textit{Slant Rain Loss} meningkat menjadi $15{,}41\text{ dB}$ dan SNR turun ke $+10{,}5\text{ dB}$.}
+    \label{fig:p1_rain_uhf}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{../../docs/screenshots/p1_rain_sband.jpeg}
+    \caption{Kondisi \textit{Rain Fade} (\texttt{rain\_db = 8 dB}, El $12{,}0^\circ$) pada pita S-Band $2{,}20\text{ GHz}$: \textit{Slant Rain Loss} mencapai $30{,}00\text{ dB}$, SNR turun menjadi $+1{,}9\text{ dB}$, dan status berubah menjadi \texttt{AOS $\cdot$ DEGRADED}.}
+    \label{fig:p1_rain_sband}
+  \end{figure}
+\end{enumerate}
+
+\subsection*{4.3 Percobaan 2: Auto-Doppler Tracking dan Transmisi Dual-Service (WBFM + BPSK/QPSK)}
+Percobaan~2 membuka berkas \texttt{percobaan2\_leo\_doppler\_telemetry.grc}, yang memperluas sistem menjadi dua layanan serentak (audio WBFM pada $0\text{ Hz}$ dan telemetri digital BPSK/QPSK pada subpembawa $+60\text{ kHz}$) serta menambahkan blok kompensasi Doppler pada stasiun bumi penerima. Parameter blok tambahan tercantum pada Tabel~6, sedangkan diagram alir rangkaian ditunjukkan pada Gambar~16 dan Gambar~17.
+
+\begin{table}[H]
+\centering
+\caption{Blok tambahan dan parameter kontrol baru pada \texttt{percobaan2\_leo\_doppler\_telemetry.grc}.}
+\label{tab:params_p2}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|L{3.7cm}|Y|}
+\hline
+\textbf{Blok / Kontrol} & \textbf{Parameter Utama} & \textbf{Keterangan Fungsi} \\
+\hline\hline
+\texttt{Random Source} + \texttt{Chunks to Symbols} & \texttt{int} ($0 \dots 4$), \texttt{Symbol Table: mod\_scheme} & Membangkitkan simbol kompleks BPSK atau QPSK yang dapat diganti secara \textit{live}. \\
+\hline
+\texttt{Repeat} + \texttt{Multiply} (+60 kHz) & \texttt{Interpolation: 60}, \texttt{freq: 60k}, \texttt{amp: 0.45} & Membentuk sinyal telemetri $4\text{ kbaud}$ dan menggesernya ke subpembawa $+60\text{ kHz}$. \\
+\hline
+\texttt{Doppler Compensator} (\texttt{epy\_block}) & \texttt{tracking\_enable}, \texttt{manual\_offset\_hz} & Mengoreksi pergeseran Doppler sinyal terima secara otomatis maupun manual. \\
+\hline
+\texttt{Multiply} (-60 kHz) + \texttt{Low Pass Filter} (RX Digital) & \texttt{freq: -60k}, \texttt{amp: 2.2}, \texttt{cutoff: 8k}, \texttt{decim: 10} & Menurunkan subpembawa $+60\text{ kHz}$ ke baseband ($24\text{ kHz}$) dan menyaring kanal telemetri. \\
+\hline
+\texttt{QT GUI Constellation Sink} & \texttt{Num Points: 1024}, \texttt{axis: [-2, 2]} & Menampilkan diagram konstelasi simbol BPSK/QPSK pada bidang I/Q. \\
+\hline
+\texttt{QT GUI Frequency Sink} (2 Input) & \texttt{Pre-Tracking} vs \texttt{Post-Tracking} & Membandingkan spektrum mentah dengan spektrum yang sudah dikompensasi secara bersamaan. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../docs/screenshots/bd_p2_1.jpeg}
+  \caption{Diagram alir Percobaan 2 bagian kiri: kontrol QT GUI tambahan, pemancar WBFM ($0\text{ Hz}$), pemancar telemetri BPSK/QPSK ($+60\text{ kHz}$), kanal LEO, dan AWGN.}
+  \label{fig:bd_p2_1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../../docs/screenshots/bd_p2_2.jpeg}
+  \caption{Diagram alir Percobaan 2 bagian kanan: blok \texttt{Doppler Compensator}, spektrum \textit{Pre vs Post Tracking}, cabang demodulasi WBFM, cabang \textit{downconverter} digital $-60\text{ kHz}$, serta \textit{Constellation Sink}.}
+  \label{fig:bd_p2_2}
+\end{figure}
+
+\subsubsection*{4.3.1 Kode Sumber Embedded Python Block: \texttt{Doppler Compensator} (\texttt{epy\_doppler\_comp.py})}
+\begin{lstlisting}[style=pythoncode]
+import numpy as np
+from gnuradio import gr
+
+class blk(gr.sync_block):
+    """Coherent Doppler Compensator with Auto-Tracking and Manual Offset modes."""
+
+    def __init__(self, samp_rate=240000.0, tracking_enable=1, manual_offset_hz=0.0):
+        gr.sync_block.__init__(
+            self,
+            name='Doppler Compensator',
+            in_sig=[np.complex64, np.float32],
+            out_sig=[np.complex64],
+        )
+        self.samp_rate = float(samp_rate)
+        self.tracking_enable = int(tracking_enable)
+        self.manual_offset_hz = float(manual_offset_hz)
+        self._phase = 0.0
+
+    def work(self, input_items, output_items):
+        in_rf = input_items[0]
+        in_doppler = input_items[1]
+        out_rf = output_items[0]
+        n = len(in_rf)
+        if n == 0:
+            return 0
+
+        sr = max(float(self.samp_rate), 1.0)
+        f_corr = float(np.mean(in_doppler)) if int(self.tracking_enable) == 1 else float(self.manual_offset_hz)
+
+        dphi = -2.0 * np.pi * f_corr / sr
+        phases = self._phase + dphi * np.arange(1, n + 1, dtype=np.float64)
+        self._phase = float(phases[-1] % (2.0 * np.pi))
+
+        out_rf[:] = (in_rf * np.exp(1j * phases)).astype(np.complex64)
+        return n
+\end{lstlisting}
+
+\subsubsection*{4.3.2 Langkah Pengujian dan Pengamatan Percobaan 2}
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt]
+  \item Skenario 2A (Efek Doppler pada \textit{Waterfall} dan Rotasi Konstelasi saat \textit{Tracking OFF}):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Buka dan jalankan \texttt{percobaan2\_leo\_doppler\_telemetry.grc} (\texttt{F6}). Pada tab \texttt{Spektrum \& Waterfall (Pre vs Post Tracking)} (Gambar~18), terlihat dua sinyal sekaligus: pita lebar WBFM di sekitar $0\text{ Hz}$ dan pita telemetri digital di $+60\text{ kHz}$, keduanya melengkung mengikuti Kurva-S serta terputus sesaat ketika satelit memasuki fase LOS.
+    \item Atur \texttt{Mode Lintasan = Manual Slider}, \texttt{Posisi Lintasan = -0.50}, \texttt{Pita Frekuensi = VHF 145.8 MHz}, \texttt{Kompensasi Doppler RX = OFF / Manual Tuning} (\texttt{manual\_offset = 0}), dan \texttt{Modulasi Telemetri = QPSK}.
+    \item Buka tab \texttt{Konstelasi Telemetri BPSK/QPSK} (Gambar~19). Amati bahwa keempat titik QPSK tidak diam pada kuadrannya, melainkan berputar terus-menerus membentuk cincin lingkaran akibat adanya sisa selisih frekuensi $\Delta f = f_d$.
+  \end{enumerate}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p2_waterfall_ctrl.jpg}
+    \caption{Antarmuka kontrol Percobaan 2 dan tampilan \textit{Waterfall Pre-Tracking} yang memperlihatkan kanal WBFM ($0\text{ Hz}$), telemetri QPSK ($+60\text{ kHz}$), Kurva-S Doppler, serta jeda sinyal saat fase LOS.}
+    \label{fig:p2_waterfall}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{../../docs/screenshots/p2_constellation.jpg}
+    \caption{Diagram konstelasi QPSK berputar membentuk pola lingkaran ketika kompensasi Doppler dalam keadaan \texttt{OFF / Manual Tuning} ($\Delta f \neq 0$).}
+    \label{fig:p2_constellation}
+  \end{figure}
+
+  \item Skenario 2B (Percobaan \textit{Manual Doppler Tuning}):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Masih dalam kondisi \texttt{OFF / Manual Tuning}, catat nilai \textit{Doppler Shift} yang terbaca pada monitor stasiun bumi atau tab \texttt{Audio WBFM \& Metrik Orbit}.
+    \item Geser \textit{slider} \texttt{Manual Doppler Tuning (Hz)} mendekati nilai Doppler tersebut. Amati laju perputaran titik konstelasi yang melambat hingga hampir berhenti ketika selisih frekuensi semakin kecil. Kembalikan ke mode \texttt{Auto-Pass (30s)} dan amati bahwa penyetelan manual sulit mempertahankan penguncian saat satelit terus bergerak.
+  \end{enumerate}
+
+  \item Skenario 2C (Mengaktifkan \texttt{AUTO-TRACK ON} dan Mengamati Fase AOS hingga LOS):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Pilih pita S-Band $2{,}2\text{ GHz}$ pada mode \texttt{Auto-Pass (30s)}, lalu aktifkan tombol \texttt{AUTO-TRACK ON}.
+    \item Amati grafik \texttt{Spektrum Pre-Tracking vs Post-Tracking} (Gambar~20): spektrum berwarna biru (\textit{Pre-Tracking}) terus bergeser ke kiri dan kanan sesuai gerak satelit, sedangkan spektrum berwarna merah (\textit{Post-Tracking}) langsung terkunci stabil pada pusat $0\text{ Hz}$ (WBFM) dan $+60\text{ kHz}$ (BPSK/QPSK).
+    \item Buka tab \texttt{Konstelasi Telemetri BPSK/QPSK} dan verifikasi bahwa titik-titik simbol kini terkunci diam di sumbu I/Q.
+    \item Perhatikan jendela \textit{LEO Pass \& Link Monitor} saat satelit melewati dekat Zenith ($\text{El} \approx 86{,}3^\circ$, Gambar~21): \textit{Slant Range} mendekati $551{,}0\text{ km}$, FSPL turun ke $130{,}55\text{ dB}$ (pita VHF), dan estimasi SNR mencapai $+35{,}1\text{ dB}$. Sebaliknya, ketika satelit memasuki fase LOS (Gambar~22, elevasi $-10^\circ$, Doppler $0\text{ Hz}$), sinyal audio terhenti dan grafik \textit{Time Sink} hanya menyisakan derau.
+  \end{enumerate}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../../docs/screenshots/p2_spectrum.jpg}
+    \caption{Perbandingan spektrum \textit{Pre-Tracking} dan \textit{Post-Tracking} saat \texttt{AUTO-TRACK ON}: kedua layanan tetap terkunci tepat pada $0\text{ Hz}$ (WBFM) dan $+60\text{ kHz}$ (telemetri).}
+    \label{fig:p2_spectrum}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../../docs/screenshots/p2_dash_zenith.jpg}
+    \caption{Kondisi tautan mendekati Zenith pada Percobaan 2 (\texttt{El 86,3°}, \textit{Slant Range} $551{,}0\text{ km}$, Doppler $-217{,}6\text{ Hz}$ \textit{Recede}, SNR $+35{,}1\text{ dB}$).}
+    \label{fig:p2_dash_zenith}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{../../docs/screenshots/p2_audio_los.jpg}
+    \caption{Tab \textit{Audio WBFM \& Metrik Orbit} ketika satelit berada di bawah horizon (\texttt{Elevasi -10°}, LOS): sinyal audio terputus dan hanya tampak lantai derau.}
+    \label{fig:p2_audio_los}
+  \end{figure}
+
+  \item Skenario 2D (Membandingkan Ketahanan BPSK vs QPSK terhadap \textit{Rain Fade} dan \textit{Noise}):
+  \begin{enumerate}[label=\alph*., leftmargin=1.5em, itemsep=1pt]
+    \item Pastikan \texttt{AUTO-TRACK ON}, atur \texttt{Mode Lintasan = Manual Slider} pada \texttt{pass\_pos = -0.80}, naikkan \texttt{Noise AWGN} ke \texttt{0.12} dan \texttt{Redaman Hujan} ke \texttt{8.0 dB}.
+    \item Ganti secara bergantian tombol \texttt{Modulasi Telemetri} antara \texttt{QPSK} dan \texttt{BPSK} sambil mengamati sebaran awan titik pada \textit{Constellation Sink}. Catat perbedaan kerapatan dan kedekatan antargugus simbol terhadap sumbu batas keputusan ($I=0$ dan $Q=0$).
+  \end{enumerate}
+\end{enumerate}
+
+\subsection*{4.4 Pengujian Tambahan: Sumber Audio \texttt{Wav File Source} dan Variasi Ketinggian Orbit}
+Sebagai pengujian lanjutan untuk memvalidasi fleksibilitas modulasi dan parameter orbit pada sistem yang dirancang, dilakukan dua skenario pengujian tambahan berikut:
+
+\subsubsection*{4.4.1 Penggantian Sumber Nada \texttt{Signal Source} dengan \texttt{Wav File Source}}
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item Siapkan satu berkas audio berformat \texttt{.wav} (misalnya rekaman suara atau sinyal \textit{beacon} Morse). Gunakan laju pencuplikan $48\text{ kHz}$ mono agar selaras dengan \texttt{audio\_rate = 48000}. Apabila berkas \texttt{.wav} berkecepatan $44{,}1\text{ kHz}$, sisipkan blok \texttt{Rational Resampler} dengan \textit{Interpolation} $= 160$ dan \textit{Decimation} $= 147$ sebelum masuk ke modulator.
+  \item Pada diagram alir \texttt{percobaan1\_leo\_wbfm.grc} atau \texttt{percobaan2\_leo\_doppler\_telemetry.grc}, klik kanan blok \texttt{Signal Source (48k)} pada cabang pemancar WBFM lalu pilih \texttt{Disable} (atau hapus).
+  \item Dari pustaka blok kategori \textit{Audio}, tambahkan blok \texttt{Wav File Source}. Klik dua kali blok tersebut, arahkan parameter \texttt{File} ke lokasi berkas \texttt{.wav}, atur \texttt{Repeat: Yes}, dan pastikan jumlah kanal keluaran sesuai (\texttt{1} untuk mono, atau gunakan hanya kanal pertama jika stereo).
+  \item Hubungkan port keluaran berwarna oranye (\texttt{float}) dari \texttt{Wav File Source} ke port masukan \texttt{in} pada blok \texttt{WBFM Transmit}.
+  \item Tekan \texttt{F6} untuk menjalankan simulasi, aktifkan mode \textit{Auto-Pass} atau geser \texttt{pass\_pos}, naikkan \texttt{rain\_db}, lalu dengarkan secara langsung perubahan kejernihan dan kemunculan derau pada audio \texttt{.wav} (contoh tampilan pengujian ditunjukkan pada Gambar~23).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../docs/screenshots/mandiri_wav.jpg}
+  \caption{Hasil uji coba pengujian tambahan menggunakan sumber audio \texttt{Wav File Source} pada Percobaan 2 pita S-Band $2{,}20\text{ GHz}$ (\texttt{pass\_pos = -0.12}, \textit{Rain Zenith} $12{,}0\text{ dB}$, \textit{Slant Rain Loss} $14{,}09\text{ dB}$, SNR $+7{,}8\text{ dB}$).}
+  \label{fig:mandiri_wav}
+\end{figure}
+
+\subsubsection*{4.4.2 Variasi Ketinggian Orbit (\texttt{orbit\_km})}
+Klik dua kali blok \texttt{LEO Satellite Channel} dan blok \texttt{Satellite Ground Station Dashboard} pada GRC, lalu ubah parameter \texttt{Orbit\_Km} dari nilai bawaan $550{,}0$ menjadi $350{,}0\text{ km}$ (orbit rendah seperti ISS) dan $1.200{,}0\text{ km}$ (batas atas LEO). Jalankan ulang simulasi dan catat perubahan \textit{Slant Range} pada horizon/zenith serta nilai maksimum \textit{Doppler Shift}.
+
+% ==================== 5. TABEL PENGAMATAN ====================
+\section*{5. Tabel Pengamatan}
+
+Seluruh parameter yang terbaca pada jendela QT GUI dan \textit{PENS Ground Station (LEO Pass \& Link Monitor)} selama menjalankan langkah percobaan pada Bagian~4 dicatat pada Tabel~7 hingga Tabel~10 berikut.
+
+\begin{table}[H]
+\centering
+\caption{Data pengamatan 1, perbandingan pita VHF, UHF, dan S-Band pada kondisi langit cerah (\texttt{rain\_db = 0 dB}, \texttt{noise\_amp = 0.05}).}
+\label{tab:obs1}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L{2.6cm}|C{1.5cm}|C{1.4cm}|C{1.7cm}|C{1.5cm}|C{1.8cm}|Y|}
+\hline
+\textbf{Pita Frekuensi} & \textbf{\texttt{pass\_pos}} & \textbf{Elevasi ($^\circ$)} & \textbf{Slant Range (km)} & \textbf{Doppler (kHz)} & \textbf{FSPL / SNR (dB)} & \textbf{Kondisi Audio WBFM} \\
+\hline\hline
+\multirow{2}{2.6cm}{VHF\\145,8 MHz} & $0{,}00$ & & & & & \\
+\cline{2-7}
+ & $-0{,}85$ & & & & & \\
+\hline
+\multirow{2}{2.6cm}{UHF\\437,0 MHz} & $0{,}00$ & & & & & \\
+\cline{2-7}
+ & $-0{,}85$ & & & & & \\
+\hline
+\multirow{2}{2.6cm}{S-Band\\2,2 GHz} & $0{,}00$ & & & & & \\
+\cline{2-7}
+ & $-0{,}85$ & & & & & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Data pengamatan 2, pengaruh redaman hujan (\textit{Rain Fade}) pada \texttt{pass\_pos = -0.60} ($\text{El} \approx 12{,}0^\circ$, \texttt{noise\_amp = 0.05}).}
+\label{tab:obs2}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L{2.7cm}|C{1.8cm}|C{2.2cm}|C{1.8cm}|C{2.0cm}|Y|}
+\hline
+\textbf{Pita Frekuensi} & \textbf{\texttt{rain\_db} (dB)} & \textbf{Slant Rain Loss (dB)} & \textbf{RX RMS (V)} & \textbf{Est. SNR (dB)} & \textbf{Status Link Monitor} \\
+\hline\hline
+\multirow{3}{2.7cm}{VHF\\145,8 MHz} & $0{,}0$ & & & & \\
+\cline{2-6}
+ & $4{,}0$ & & & & \\
+\cline{2-6}
+ & $8{,}0$ & & & & \\
+\hline
+\multirow{3}{2.7cm}{UHF\\437,0 MHz} & $0{,}0$ & & & & \\
+\cline{2-6}
+ & $4{,}0$ & & & & \\
+\cline{2-6}
+ & $8{,}0$ & & & & \\
+\hline
+\multirow{3}{2.7cm}{S-Band\\2,2 GHz} & $0{,}0$ & & & & \\
+\cline{2-6}
+ & $4{,}0$ & & & & \\
+\cline{2-6}
+ & $8{,}0$ & & & & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Data pengamatan 3, pengujian kompensasi Doppler dan perbandingan modulasi BPSK vs QPSK pada Percobaan 2.}
+\label{tab:obs3}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L{2.6cm}|C{2.0cm}|C{1.6cm}|C{2.1cm}|L{2.5cm}|Y|}
+\hline
+\textbf{Mode Kompensasi} & \textbf{Pita \& \texttt{pass\_pos}} & \textbf{Modulasi} & \textbf{\texttt{noise\_amp} / \texttt{rain\_db}} & \textbf{Posisi Spektrum Post-Track} & \textbf{Bentuk Konstelasi \& Audio} \\
+\hline\hline
+\texttt{OFF} ($0\text{ Hz}$) & VHF / $-0{,}50$ & QPSK & $0{,}05$ / $0\text{ dB}$ & & \\
+\hline
+\texttt{Manual Tuning} & VHF / $-0{,}50$ & QPSK & $0{,}05$ / $0\text{ dB}$ & & \\
+\hline
+\texttt{AUTO-TRACK ON} & S-Band / Auto & QPSK & $0{,}05$ / $0\text{ dB}$ & & \\
+\hline
+\texttt{AUTO-TRACK ON} & VHF / $-0{,}80$ & QPSK & $0{,}12$ / $8\text{ dB}$ & & \\
+\hline
+\texttt{AUTO-TRACK ON} & VHF / $-0{,}80$ & BPSK & $0{,}12$ / $8\text{ dB}$ & & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Data pengamatan 4, hasil pengujian variasi ketinggian orbit (\texttt{band\_fc = 145.8 MHz}, \texttt{pass\_pos = -0.95}) dan uji \texttt{Wav File Source}.}
+\label{tab:obs4}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|C{2.3cm}|C{2.1cm}|C{2.4cm}|C{2.2cm}|Y|}
+\hline
+\textbf{\texttt{orbit\_km} (km)} & \textbf{Elevasi ($^\circ$)} & \textbf{Slant Range (km)} & \textbf{Doppler (kHz)} & \textbf{Catatan Uji \texttt{Wav File Source}} \\
+\hline\hline
+$350$ & & & & \\
+\hline
+$550$ & & & & \\
+\hline
+$1.200$ & & & & \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ==================== 6. ANALISIS ====================
+\section*{6. Analisis}
+
+\subsection*{6.1 Analisis Geometri Orbit, Pergeseran Doppler, dan Batas Filter LPF}
+Pada ketinggian orbit bawaan $h = 550\text{ km}$, model geometri lingkaran menghasilkan radius orbit $r_{\mathrm{orb}} = 6.921\text{ km}$, kecepatan orbital tangensial $v_{\mathrm{orb}} \approx 7{,}59\text{ km/s}$, dan sudut geosentris batas horizon $\psi_{\max} \approx 22{,}96^\circ$ sesuai Persamaan~(1)--(2). Saat satelit melintas dari horizon Barat ($p = -1{,}0$, $d \approx 2.704\text{ km}$) menuju zenith ($p = 0{,}0$, $d = 550\text{ km}$) hingga horizon Timur ($p = +1{,}0$), laju perubahan jarak miring $v_r(\psi)$ berubah dari negatif menjadi positif melalui titik nol tepat di zenith, sehingga pergeseran frekuensi Doppler $f_d = -(v_r/c)f_c$ membentuk Kurva-S yang simetris terhadap $p = 0$.
+
+Berdasarkan Persamaan~(5), besar pergeseran Doppler berbanding lurus dengan frekuensi pembawa $f_c$. Hal tersebut terkonfirmasi langsung pada hasil pengujian Skenario~1B untuk posisi lintasan \texttt{pass\_pos = -0.85} (sudut elevasi $3{,}7^\circ$, jarak miring $2.320{,}5\text{ km}$): pada pita VHF ($145{,}8\text{ MHz}$, Gambar~6 dan~7) terukur pergeseran Doppler $+3{,}39\text{ kHz}$; saat dipindahkan ke UHF ($437{,}0\text{ MHz}$, Gambar~9) pergeseran meningkat sekitar tiga kali lipat menjadi $+10{,}16\text{ kHz}$; dan pada S-Band ($2{,}2\text{ GHz}$, Gambar~11) pergeseran melonjak sekitar $15{,}1\times$ nilai VHF menjadi $+51{,}16\text{ kHz}$. Seluruh rasio tersebut sejalan dengan perbandingan frekuensi pembawanya ($437{,}0/145{,}8 \approx 3{,}00$ dan $2.200/145{,}8 \approx 15{,}09$).
+
+Pergeseran spektrum ini berdampak langsung terhadap keberhasilan demodulasi audio WBFM pada Percobaan~1 yang belum dilengkapi blok kompensasi Doppler. Sinyal WBFM dengan deviasi puncak $\Delta f = 15\text{ kHz}$ dan nada audio $1\text{ kHz}$ menempati lebar pita Carson sekitar $32\text{ kHz}$ ($\pm 16\text{ kHz}$ di sekitar pembawa), sedangkan penerima memakai filter \textit{Low Pass Filter} (LPF) berfrekuensi potong $f_c = 25\text{ kHz}$. Pada pita VHF ($+3{,}39\text{ kHz}$, Gambar~8) dan UHF ($+10{,}16\text{ kHz}$, Gambar~10), pita sinyal WBFM masih berada di dalam jendela lolos $\pm 25\text{ kHz}$ sehingga gelombang sinus $1\text{ kHz}$ berhasil didemodulasi dengan bersih. Sebaliknya, pada pita S-Band ($+51{,}16\text{ kHz}$), seluruh pita sinyal WBFM bergeser ke rentang sekitar $+35\text{ kHz}$ hingga $+67\text{ kHz}$, yang sepenuhnya berada di daerah henti (\textit{stopband}) LPF. Akibatnya, meskipun puncak spektrum RF tetap tampak kuat pada \textit{Spektrum Frekuensi RX} sebelum LPF (Gambar~11), keluaran demodulator pada Gambar~12 hanya menyisakan lantai derau.
+
+\subsection*{6.2 Analisis Anggaran Tautan (\textit{Link Budget}), FSPL, dan Redaman Hujan (\textit{Rain Fade})}
+Dari sisi redaman lintasan ruang bebas, Persamaan~(8) menunjukkan bahwa $\mathrm{FSPL}$ bergantung secara logaritmik pada jarak miring $d$ dan frekuensi $f_c$. Dalam satu lintasan penuh $h = 550\text{ km}$, perubahan jarak dari zenith ($550\text{ km}$) ke horizon ($\approx 2.704\text{ km}$) menghasilkan rentang dinamis $\Delta\mathrm{FSPL} = 20\log_{10}(2.704/550) \approx 13{,}8\text{ dB}$ yang identik untuk ketiga pita (Gambar~3(b)). Sementara itu, perpindahan pita frekuensi dari VHF ke S-Band menaikkan FSPL dasar sebesar $20\log_{10}(2.200/145{,}8) \approx 23{,}6\text{ dB}$, yaitu dari $130{,}5\text{--}144{,}4\text{ dB}$ pada VHF menjadi $154{,}1\text{--}167{,}9\text{ dB}$ pada S-Band (Tabel~2). Dalam simulasi \textit{complex baseband}, hanya selisih relatif $\Delta\mathrm{FSPL}$ terhadap titik zenith yang diterapkan ke penguatan amplitudo $g$ agar dinamika perubahan elevasi tetap terlihat tanpa menenggelamkan sinyal pada rentang presisi \texttt{complex64}.
+
+Pengujian Skenario~1C pada \texttt{pass\_pos = -0.60} ($\theta = 12{,}0^\circ$, \textit{Slant Range} $1.687{,}4\text{ km}$) dengan redaman zenith \texttt{rain\_db = 8.0 dB} memperlihatkan kerentanan frekuensi tinggi terhadap hujan. Pada elevasi rendah $12{,}0^\circ$, faktor lintasan miring $1/\sin(12{,}0^\circ) \approx 4{,}81$ memperpanjang jejak sinyal menembus lapisan hujan troposfer. Sesuai Persamaan~(9), diperoleh hasil terukur:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt]
+  \item Pita VHF ($145{,}8\text{ MHz}$, $\alpha_{\mathrm{band}} = 0{,}15$, Gambar~13): \textit{Slant Rain Loss} hanya $5{,}78\text{ dB}$, sehingga tegangan \textit{RX Baseband RMS} bertahan di $0{,}1681\text{ V}$ dan estimasi SNR mencapai $+19{,}6\text{ dB}$ (\texttt{AOS $\cdot$ LOCKED}).
+  \item Pita UHF ($437{,}0\text{ MHz}$, $\alpha_{\mathrm{band}} = 0{,}40$, Gambar~14): \textit{Slant Rain Loss} naik menjadi $15{,}41\text{ dB}$, menurunkan tegangan RMS ke $0{,}0587\text{ V}$ dan menyusutkan SNR menjadi $+10{,}5\text{ dB}$ (mendekati ambang batas \textit{lock} $+8\text{ dB}$).
+  \item Pita S-Band ($2{,}2\text{ GHz}$, $\alpha_{\mathrm{band}} = 1{,}00$, Gambar~15): nilai teoretis $8{,}0 \times 4{,}81 \approx 38{,}48\text{ dB}$ terpotong pada batas atas model $30{,}00\text{ dB}$, sehingga tegangan RMS merosot menjadi $0{,}0218\text{ V}$ dan SNR jatuh ke $+1{,}9\text{ dB}$ yang memicu status \texttt{AOS $\cdot$ DEGRADED}.
+\end{itemize}
+Hal ini membuktikan bahwa komunikasi satelit pada pita S-Band membutuhkan margin tautan (\textit{fade margin}) jauh lebih besar daripada pita VHF/UHF, terutama pada sudut elevasi rendah di dekat horizon.
+
+\subsection*{6.3 Analisis Alokasi Spektrum \textit{Dual-Service}, Kompensasi Doppler, dan Ketahanan BPSK vs QPSK}
+Pada Percobaan~2, integrasi layanan audio WBFM dan telemetri digital dalam satu kanal selebar $f_s = 240\text{ kHz}$ (rentang Nyquist $\pm 120\text{ kHz}$) menuntut perencanaan spektrum yang cermat. Kanal WBFM menempati rentang $\pm 20\text{ kHz}$ di sekitar $0\text{ Hz}$, sedangkan sinyal telemetri $4\text{ kbaud}$ (lebar lobus utama $\pm 4\text{ kHz}$) ditempatkan pada subpembawa $+60\text{ kHz}$ (Gambar~18). Jarak pisah $60\text{ kHz}$ mencegah tumpang tindih antarkanal sekaligus menyisakan ruang aman di sisi atas spektrum: pada pergeseran Doppler maksimum S-Band sebesar $+51{,}3\text{ kHz}$, tepi atas subpembawa berada di sekitar $60 + 51{,}3 + 4 = 115{,}3\text{ kHz} < 120\text{ kHz}$, sehingga tidak terjadi pelipatan spektrum (\textit{aliasing}).
+
+Ketika blok \texttt{Doppler Compensator} dimatikan (\texttt{OFF / Manual Tuning}), sinyal terima masih mengandung kesalahan frekuensi $\Delta f = f_d - f_{\mathrm{corr}}$. Pada bidang kompleks I/Q, simbol QPSK terima mengikuti hubungan $r[k] = s[k]\,e^{j(2\pi \Delta f\, k T_s + \phi_0)} + w[k]$. Akibat suku fase linier $2\pi \Delta f\, t$, titik konstelasi berputar terus-menerus membentuk pola cincin lingkaran sebagaimana tampak pada Gambar~19. Pada mode \textit{Manual Tuning}, penyetelan frekuensi tetap hanya efektif sesaat pada kondisi statis, karena laju perubahan Doppler ($\mathrm{d}f_d/\mathrm{d}t$) di sekitar zenith sangat curam sehingga kesalahan sisa $\Delta f$ segera muncul kembali saat satelit bergerak.
+
+Sebaliknya, saat mode \texttt{AUTO-TRACK ON} diaktifkan, blok \texttt{Doppler Compensator} mengalikan sinyal terima dengan $e^{-j\phi_{\mathrm{comp}}[n]}$ secara kontinu menggunakan referensi frekuensi Doppler sesaat. Hasilnya terlihat jelas pada Gambar~20: spektrum \textit{Pre-Tracking} (biru) bergerak menyusuri pergeseran Doppler, sementara spektrum \textit{Post-Tracking} (merah) terkunci tepat di $0\text{ Hz}$ (WBFM) dan $+60\text{ kHz}$ (telemetri). Dengan kompensasi ini, tautan di dekat zenith ($\text{El} = 86{,}3^\circ$, \textit{Slant Range} $551{,}0\text{ km}$, Gambar~21) mencapai $\mathrm{SNR} = +35{,}1\text{ dB}$ dengan simbol konstelasi diam di kuadrannya, sebelum akhirnya terputus bersih menjadi lantai derau ketika melewati horizon LOS pada elevasi $-10^\circ$ (Gambar~22).
+
+Pada kondisi SNR rendah (\texttt{pass\_pos = -0.80}, \texttt{noise\_amp = 0.12}, \texttt{rain\_db = 8 dB}), perbandingan BPSK dan QPSK memperlihatkan pertukaran klasik antara efisiensi spektral dan ketahanan derau. Dengan energi simbol rata-rata $E_s$ yang sama, dua titik konstelasi BPSK ($\pm\sqrt{E_s}$) memiliki jarak Euclidean minimum $d_{\min,\mathrm{BPSK}} = 2\sqrt{E_s}$, sedangkan empat titik QPSK ($\pm\sqrt{E_s/2} \pm j\sqrt{E_s/2}$) memiliki jarak antar titik berdekatan $d_{\min,\mathrm{QPSK}} = \sqrt{2 E_s}$. Karena jarak ke batas keputusan pada BPSK lebih lebar sebesar faktor $\sqrt{2}$ ($3\text{ dB}$ margin lebih besar pada energi per bit $E_b$ yang sama dibandingkan QPSK dalam hal efisiensi daya simbol), awan derau simbol QPSK lebih cepat menyentuh garis batas kuadran $I=0$ dan $Q=0$ dibandingkan BPSK, namun QPSK menggandakan laju bit ($2\text{ bit/simbol}$) pada lebar pita yang sama ($8\text{ kbit/s}$ dibanding $4\text{ kbit/s}$ pada $R_s = 4\text{ kbaud}$).
+
+\subsection*{6.4 Analisis Implementasi Perangkat Lunak, Uji Audio \texttt{WAV}, Variasi Orbit, dan Keterbatasan Model}
+Pengujian tambahan menggunakan \texttt{Wav File Source} pada Percobaan~2 (Gambar~23) memvalidasi bahwa rantai modulator-demodulator WBFM bekerja tidak hanya untuk nada kosinus tunggal, tetapi juga sinyal audio kompleks pada laju $48\text{ kHz}$. Pada kondisi S-Band ($2{,}20\text{ GHz}$) dengan \texttt{pass\_pos = -0.12} ($\text{El} = 58{,}4^\circ$, \textit{Slant Range} $636{,}2\text{ km}$) dan \textit{Rain Zenith} $12{,}0\text{ dB}$, panjang lintasan miring menghasilkan \textit{Slant Rain Loss} $14{,}09\text{ dB}$ dan estimasi SNR $+7{,}8\text{ dB}$ (sedikit di bawah ambang $+8\text{ dB}$, status \texttt{AOS $\cdot$ DEGRADED}), sehingga sinyal audio \texttt{.wav} masih dapat dikenali namun disertai peningkatan derau latar secara nyata. Sementara itu, variasi parameter \texttt{orbit\_km} dari $350\text{ km}$ ke $1.200\text{ km}$ menurunkan kecepatan orbital $v_{\mathrm{orb}}$ serta mengurangi laju perubahan dan nilai maksimum pergeseran Doppler, namun memperlebar sudut geosentris horizon $\psi_{\max}$ dan memperpanjang \textit{slant range} maksimum serta durasi jendela visibilitas di atas stasiun bumi.
+
+Dari aspek arsitektur perangkat lunak, penggunaan akumulator fase kontinu pada \texttt{epy\_leo\_channel.py} dan \texttt{epy\_doppler\_comp.py} mencegah diskontinuitas fase antarpanggilan \texttt{work()}, sedangkan pemisahan thread DSP GNU Radio dari loop render GUI \texttt{PyQt5} melalui \texttt{threading.Lock()} dan \texttt{QTimer} pada \texttt{epy\_sat\_dashboard.py} memastikan antarmuka berjalan stabil di Windows maupun Linux tanpa mengorbankan kinerja waktu nyata. Sebagai catatan akademis, model dalam proyek ini memiliki beberapa penyederhanaan yang terukur: (1) lintasan orbit diasumsikan melingkar dan selalu melewati tepat di atas zenith ($90^\circ$) tanpa memperhitungkan inklinasi maupun rotasi Bumi; (2) \texttt{Doppler Compensator} memanfaatkan umpan maju nilai Doppler dari blok kanal untuk menyimulasikan pelacakan orbit berbasis ephemeris/TLE yang ideal, bukan pemulihan pembawa buta (\textit{blind carrier recovery} seperti \textit{Costas loop}); dan (3) redaman hujan dibatasi pada maksimum $30\text{ dB}$ untuk menjaga kestabilan numerik tampilan monitor.
+
+% ==================== 7. DAFTAR PUSTAKA ====================
+\section*{7. Daftar Pustaka}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.2em, itemsep=2pt]
+  \item G. Maral, M. Bousquet, dan Z. Sun, \textit{Satellite Communications Systems: Systems, Techniques and Technology}, edisi ke-6. Hoboken, NJ: John Wiley \& Sons, 2020. ISBN: 978-1-119-38208-9.
+  \item T. Pratt dan J. E. Allnutt, \textit{Satellite Communications}, edisi ke-3. Hoboken, NJ: John Wiley \& Sons, 2020. ISBN: 978-1-119-48217-8.
+  \item International Telecommunication Union, \textit{Recommendation ITU-R P.838-3: Specific attenuation model for rain for use in prediction methods}, Geneva, 2005.
+  \item International Telecommunication Union, \textit{Recommendation ITU-R P.618-13: Propagation data and prediction methods required for the design of Earth-space telecommunication systems}, Geneva, 2017.
+  \item J. G. Proakis dan M. Salehi, \textit{Digital Communications}, edisi ke-5. New York: McGraw-Hill, 2008.
+  \item GNU Radio Project, \textit{GNU Radio 3.10 Documentation and Embedded Python Blocks Guide}. Tersedia pada: \url{https://wiki.gnuradio.org/}.
+\end{enumerate}
+
+% ==================== LAMPIRAN 1 ====================
+\newpage
+\section*{Lampiran 1: Kode Lengkap \texttt{Satellite Ground Station Dashboard} (\texttt{epy\_sat\_dashboard.py})}
+Blok Python berikut dijalankan langsung pada thread utama antarmuka \texttt{PyQt5} milik GNU Radio untuk menggambar geometri lintasan elevasi ($0^\circ$--$90^\circ$--$0^\circ$), Kurva-S Doppler teoretis beserta titik operasi \textit{real-time}, serta tabel telemetri anggaran tautan satelit.
+
+\begin{lstlisting}[style=pythoncode]
+import math
+import threading
+import numpy as np
+from gnuradio import gr
+
+try:
+    from PyQt5 import QtCore, QtGui, QtWidgets
+    _HAS_QT = True
+except Exception:
+    _HAS_QT = False
+
+if _HAS_QT:
+    class _SatDashboardWidget(QtWidgets.QWidget):
+        """Scientific Ground Station Dashboard for LEO Satellite Pass Monitoring."""
+
+        def __init__(self, state_ref, lock_ref):
+            super().__init__()
+            self._state = state_ref
+            self._lock = lock_ref
+            self._s_curve_cache = None
+
+            self.setWindowTitle("PENS Ground Station — LEO Satellite Link Monitor")
+            self.resize(760, 490)
+            self.setMinimumSize(680, 450)
+
+            self._timer = QtCore.QTimer(self)
+            self._timer.timeout.connect(self.update)
+            self._timer.start(90)
+
+        def closeEvent(self, event):
+            self._timer.stop()
+            event.accept()
+
+        def _get_s_curve(self, alt_km, fc_mhz):
+            key = (round(alt_km, 1), round(fc_mhz, 2))
+            if self._s_curve_cache is not None and self._s_curve_cache[0] == key:
+                return self._s_curve_cache[1]
+            r_earth, mu_earth, c_km = 6371.0, 398600.4418, 299792.458
+            r_orb = r_earth + max(alt_km, 200.0)
+            w_orb = math.sqrt(mu_earth / r_orb) / r_orb
+            psi_max = math.acos(r_earth / r_orb)
+            pts, max_dop, steps = [], 1.0, 80
+            for i in range(steps + 1):
+                p_norm = -1.0 + 2.0 * (i / steps)
+                psi = p_norm * psi_max
+                slant = math.sqrt(r_earth**2 + r_orb**2 - 2.0*r_earth*r_orb*math.cos(psi))
+                v_rad = (r_earth * r_orb * w_orb * math.sin(psi)) / slant
+                f_d = -(v_rad / c_km) * (fc_mhz * 1e6)
+                max_dop = max(max_dop, abs(f_d))
+                pts.append((p_norm, f_d))
+            self._s_curve_cache = (key, (pts, max_dop))
+            return pts, max_dop
+
+        def _draw_panel_header(self, p, rect, title_text, right_text=None):
+            hdr_h = 26
+            p.setFont(QtGui.QFont("Segoe UI", 8, QtGui.QFont.Bold))
+            p.setPen(QtGui.QColor("#475569"))
+            p.drawText(QtCore.QRect(rect.left() + 12, rect.top(), rect.width() - 24, hdr_h),
+                       QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter, title_text)
+            if right_text:
+                p.setFont(QtGui.QFont("Consolas", 8))
+                p.setPen(QtGui.QColor("#64748B"))
+                p.drawText(QtCore.QRect(rect.left() + 12, rect.top(), rect.width() - 24, hdr_h),
+                           QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter, right_text)
+            p.setPen(QtGui.QPen(QtGui.QColor("#E2E8F0"), 1))
+            p.drawLine(rect.left() + 1, rect.top() + hdr_h, rect.right() - 1, rect.top() + hdr_h)
+            return hdr_h
+
+        def paintEvent(self, event):
+            with self._lock:
+                st = dict(self._state)
+            p = QtGui.QPainter(self)
+            p.setRenderHint(QtGui.QPainter.Antialiasing)
+            w, h = self.width(), self.height()
+            p.fillRect(0, 0, w, h, QtGui.QColor("#F4F6F8"))
+
+            fc_mhz = max(float(st["fc_mhz"]), 1.0)
+            alt_km = max(float(st["orbit_km"]), 200.0)
+            rain_db = max(float(st["rain_db"]), 0.0)
+            noise_amp = float(st["noise_amp"])
+            rms_val = float(st["rms"])
+            doppler_hz = float(st["doppler_hz"])
+            elev_deg = float(st["elev_deg"])
+
+            r_earth, c_km = 6371.0, 299792.458
+            r_orb = r_earth + alt_km
+            el_rad = math.radians(max(elev_deg, 0.0))
+
+            if elev_deg < 0.0:
+                slant_km = fspl_db = rain_loss_db = v_radial_kms = 0.0
+                snr_db = -30.0
+                status_text, status_col = "LOS · BELOW HORIZON", QtGui.QColor("#B91C1C")
+            else:
+                slant_km = -r_earth * math.sin(el_rad) + math.sqrt(
+                    (r_earth * math.sin(el_rad))**2 + 2.0*r_earth*alt_km + alt_km**2)
+                fspl_db = 20.0*math.log10(max(slant_km, 1.0)) + 20.0*math.log10(fc_mhz) + 32.45
+                alpha_rain = 0.15 if fc_mhz < 250.0 else (0.40 if fc_mhz < 1000.0 else 1.00)
+                rain_loss_db = min((rain_db * alpha_rain) /
+                                   math.sin(math.radians(max(elev_deg, 5.0))), 30.0)
+                v_radial_kms = -(doppler_hz / (fc_mhz * 1e6)) * c_km
+                n_floor = max(noise_amp * 0.35, 1e-4)
+                snr_db = max(-20.0, min(45.0, 20.0 * math.log10(max(rms_val, 1e-5) / n_floor)))
+                if snr_db >= 8.0:
+                    status_text, status_col = "AOS · LOCKED", QtGui.QColor("#15803D")
+                else:
+                    status_text, status_col = "AOS · DEGRADED", QtGui.QColor("#B45309")
+
+            band_str = (f"VHF {fc_mhz:.1f} MHz" if fc_mhz < 250.0 else
+                        (f"UHF {fc_mhz:.1f} MHz" if fc_mhz < 1000.0 else f"S-Band {fc_mhz/1000.0:.2f} GHz"))
+
+            header_h = 42
+            p.fillRect(0, 0, w, header_h, QtGui.QColor("#FFFFFF"))
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawLine(0, header_h, w, header_h)
+            p.setFont(QtGui.QFont("Segoe UI", 10, QtGui.QFont.Bold))
+            p.setPen(QtGui.QColor("#0F172A"))
+            p.drawText(14, 26, "PENS Ground Station — LEO Pass & Link Monitor")
+
+            p.setFont(QtGui.QFont("Segoe UI", 8, QtGui.QFont.Bold))
+            st_w = QtGui.QFontMetrics(p.font()).horizontalAdvance(status_text)
+            st_x = w - 16 - st_w
+            p.setPen(status_col)
+            p.drawText(st_x, 25, status_text)
+            dot_x = st_x - 14
+            p.setBrush(status_col)
+            p.setPen(QtCore.Qt.NoPen)
+            p.drawEllipse(dot_x, 17, 8, 8)
+            sep_x = dot_x - 12
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawLine(sep_x, 12, sep_x, 30)
+            band_label = f"Band: {band_str}"
+            p.setFont(QtGui.QFont("Segoe UI", 8))
+            p.setPen(QtGui.QColor("#334155"))
+            bm_w = QtGui.QFontMetrics(p.font()).horizontalAdvance(band_label)
+            p.drawText(sep_x - 12 - bm_w, 25, band_label)
+
+            pad, gap = 12, 10
+            left_w = int((w - 2*pad - gap) * 0.58)
+            right_w = w - 2*pad - gap - left_w
+            content_y = header_h + pad
+            content_h = h - content_y - pad
+            geom_h = int((content_h - gap) * 0.65)
+            dopp_h = content_h - gap - geom_h
+
+            geom_rect = QtCore.QRect(pad, content_y, left_w, geom_h)
+            dopp_rect = QtCore.QRect(pad, content_y + geom_h + gap, left_w, dopp_h)
+            tel_rect = QtCore.QRect(pad + left_w + gap, content_y, right_w, content_h)
+
+            # Panel 1: Pass Geometry Protractor
+            p.setBrush(QtGui.QColor("#FFFFFF"))
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawRoundedRect(geom_rect, 2, 2)
+            rain_note = f"Rain (Zenith): {rain_db:.1f} dB" if rain_db > 0.0 else "Clear Sky"
+            hdr1 = self._draw_panel_header(p, geom_rect, "PASS GEOMETRY (AZ-EL CROSS-SECTION)", rain_note)
+            plot1 = geom_rect.adjusted(10, hdr1 + 8, -10, -10)
+            p.save()
+            p.setClipRect(plot1)
+            gs_x, gs_y = plot1.center().x(), plot1.bottom() - 26
+            arc_r = max(min((plot1.width() - 48) * 0.48, plot1.height() - 44), 60.0)
+            if rain_db > 0.1:
+                band_r = int(arc_r * 1.03)
+                p.setBrush(QtGui.QColor(219, 234, 254, 110))
+                p.setPen(QtCore.Qt.NoPen)
+                p.drawPie(int(gs_x - band_r), int(gs_y - band_r), 2*band_r, 2*band_r, 0, 22*16)
+                p.drawPie(int(gs_x - band_r), int(gs_y - band_r), 2*band_r, 2*band_r, 158*16, 22*16)
+
+            spoke_pen = QtGui.QPen(QtGui.QColor("#E2E8F0"), 1)
+            p.setFont(QtGui.QFont("Consolas", 7))
+            for deg_screen, lbl in [(180,"0° W"),(150,"30°"),(120,"60°"),(90,"90°"),(60,"60°"),(30,"30°"),(0,"0° E")]:
+                rad = math.radians(deg_screen)
+                p.setPen(spoke_pen)
+                p.drawLine(gs_x, gs_y, int(gs_x + arc_r*math.cos(rad)), int(gs_y - arc_r*math.sin(rad)))
+                lx, ly = int(gs_x + (arc_r + 14)*math.cos(rad)), int(gs_y - (arc_r + 13)*math.sin(rad))
+                p.setPen(QtGui.QColor("#64748B"))
+                if deg_screen == 180: p.drawText(int(gs_x - arc_r - 22), gs_y + 13, lbl)
+                elif deg_screen == 0: p.drawText(int(gs_x + arc_r - 2), gs_y + 13, lbl)
+                else: p.drawText(QtCore.QRect(lx - 18, ly - 8, 36, 16), QtCore.Qt.AlignCenter, lbl)
+
+            inner_r, outer_r = int(arc_r * 0.55), int(arc_r)
+            p.setPen(QtGui.QPen(QtGui.QColor("#E2E8F0"), 1, QtCore.Qt.DashLine))
+            p.setBrush(QtCore.Qt.NoBrush)
+            p.drawArc(gs_x - inner_r, gs_y - inner_r, 2*inner_r, 2*inner_r, 0, 180*16)
+            p.setPen(QtGui.QPen(QtGui.QColor("#94A3B8"), 1.2, QtCore.Qt.DashLine))
+            p.drawArc(gs_x - outer_r, gs_y - outer_r, 2*outer_r, 2*outer_r, 0, 180*16)
+            p.setPen(QtGui.QPen(QtGui.QColor("#334155"), 1.3))
+            p.drawLine(int(gs_x - arc_r - 18), gs_y, int(gs_x + arc_r + 18), gs_y)
+            p.setPen(QtGui.QPen(QtGui.QColor("#0F172A"), 1.5))
+            p.drawLine(gs_x, gs_y, gs_x - 4, gs_y + 6)
+            p.drawLine(gs_x, gs_y, gs_x + 4, gs_y + 6)
+            p.drawLine(gs_x, gs_y, gs_x, gs_y - 7)
+            p.drawArc(gs_x - 6, gs_y - 13, 12, 9, 205*16, 130*16)
+            p.setFont(QtGui.QFont("Segoe UI", 8))
+            p.setPen(QtGui.QColor("#334155"))
+            p.drawText(QtCore.QRect(gs_x - 70, gs_y + 6, 140, 16), QtCore.Qt.AlignCenter, "GS: PENS Surabaya")
+
+            if elev_deg >= 0.0:
+                sky_angle_deg = (180.0 - elev_deg) if doppler_hz >= 0.0 else elev_deg
+                span_deg = 180.0 - sky_angle_deg
+                p.setPen(QtGui.QPen(QtGui.QColor("#1D4ED8"), 2.0))
+                p.setBrush(QtCore.Qt.NoBrush)
+                p.drawArc(gs_x - outer_r, gs_y - outer_r, 2*outer_r, 2*outer_r,
+                          int(sky_angle_deg*16), int(span_deg*16))
+                sat_rad = math.radians(sky_angle_deg)
+                sat_x, sat_y = int(gs_x + outer_r*math.cos(sat_rad)), int(gs_y - outer_r*math.sin(sat_rad))
+                p.setPen(QtGui.QPen(status_col, 1.5, QtCore.Qt.SolidLine))
+                p.drawLine(gs_x, gs_y - 7, sat_x, sat_y)
+                el_arc_r = 24
+                p.setPen(QtGui.QPen(QtGui.QColor("#475569"), 1.0))
+                if sky_angle_deg >= 90.0:
+                    p.drawArc(gs_x - el_arc_r, gs_y - el_arc_r, 2*el_arc_r, 2*el_arc_r,
+                              int(sky_angle_deg*16), int((180.0 - sky_angle_deg)*16))
+                else:
+                    p.drawArc(gs_x - el_arc_r, gs_y - el_arc_r, 2*el_arc_r, 2*el_arc_r, 0, int(sky_angle_deg*16))
+                p.setBrush(QtGui.QColor("#1E3A8A"))
+                p.setPen(QtGui.QPen(QtGui.QColor("#0F172A"), 1))
+                p.drawRect(sat_x - 13, sat_y - 2, 7, 4)
+                p.drawRect(sat_x + 6, sat_y - 2, 7, 4)
+                p.setBrush(QtGui.QColor("#1D4ED8"))
+                p.setPen(QtGui.QPen(QtGui.QColor("#FFFFFF"), 1.2))
+                p.drawEllipse(sat_x - 4, sat_y - 4, 8, 8)
+                callout = f"El {elev_deg:.1f}° · {slant_km:.0f} km"
+                p.setFont(QtGui.QFont("Consolas", 8, QtGui.QFont.Bold))
+                cw = QtGui.QFontMetrics(p.font()).horizontalAdvance(callout) + 10
+                ch = 18
+                cx = max(plot1.left() + 4, min(plot1.right() - cw - 4,
+                         (sat_x + 14) if sat_x <= gs_x else (sat_x - cw - 14)))
+                cy = max(plot1.top() + 2, min(gs_y - ch - 6, sat_y - 22))
+                p.setBrush(QtGui.QColor(255, 255, 255, 235))
+                p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+                p.drawRoundedRect(cx, cy, cw, ch, 2, 2)
+                p.setPen(QtGui.QColor("#0F172A"))
+                p.drawText(QtCore.QRect(cx, cy, cw, ch), QtCore.Qt.AlignCenter, callout)
+            else:
+                p.setFont(QtGui.QFont("Segoe UI", 8))
+                p.setPen(QtGui.QColor("#64748B"))
+                p.drawText(QtCore.QRect(plot1.left(), plot1.top() + int(plot1.height()*0.25), plot1.width(), 22),
+                           QtCore.Qt.AlignCenter, "Satellite below local horizon (LOS) — Awaiting AOS")
+            p.restore()
+
+            # Panel 2: Doppler S-Curve Profile
+            p.setBrush(QtGui.QColor("#FFFFFF"))
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawRoundedRect(dopp_rect, 2, 2)
+            pts, max_dop = self._get_s_curve(alt_km, fc_mhz)
+            max_khz = max_dop / 1000.0
+            hdr2 = self._draw_panel_header(p, dopp_rect, "DOPPLER SHIFT PROFILE (S-CURVE)", f"±{max_khz:.2f} kHz")
+            gp = dopp_rect.adjusted(44, hdr2 + 10, -14, -22)
+            mid_y, mid_x = gp.center().y(), gp.center().x()
+            p.setPen(QtGui.QPen(QtGui.QColor("#E2E8F0"), 1))
+            p.drawRect(gp)
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1, QtCore.Qt.DashLine))
+            p.drawLine(gp.left(), mid_y, gp.right(), mid_y)
+            p.drawLine(mid_x, gp.top(), mid_x, gp.bottom())
+            p.setFont(QtGui.QFont("Consolas", 7))
+            p.setPen(QtGui.QColor("#64748B"))
+            p.drawText(QtCore.QRect(dopp_rect.left()+2, gp.top()-6, 38, 12), QtCore.Qt.AlignRight, f"+{max_khz:.1f}k")
+            p.drawText(QtCore.QRect(dopp_rect.left()+2, mid_y-6, 38, 12), QtCore.Qt.AlignRight, "0 Hz")
+            p.drawText(QtCore.QRect(dopp_rect.left()+2, gp.bottom()-6, 38, 12), QtCore.Qt.AlignRight, f"-{max_khz:.1f}k")
+            p.drawText(QtCore.QRect(gp.left(), gp.bottom()+3, 54, 14), QtCore.Qt.AlignLeft, "AOS (W)")
+            p.drawText(QtCore.QRect(mid_x-30, gp.bottom()+3, 60, 14), QtCore.Qt.AlignCenter, "TCA (90°)")
+            p.drawText(QtCore.QRect(gp.right()-54, gp.bottom()+3, 54, 14), QtCore.Qt.AlignRight, "LOS (E)")
+            path = QtGui.QPainterPath()
+            for idx, (pn, fd) in enumerate(pts):
+                px = gp.left() + ((pn + 1.0) * 0.5) * gp.width()
+                py = mid_y - (fd / max_dop) * (gp.height() * 0.44)
+                path.moveTo(px, py) if idx == 0 else path.lineTo(px, py)
+            p.setPen(QtGui.QPen(QtGui.QColor("#64748B"), 1.3))
+            p.setBrush(QtCore.Qt.NoBrush)
+            p.drawPath(path)
+            if elev_deg >= 0.0:
+                psi_max = math.acos(r_earth / r_orb)
+                cos_psi = max(-1.0, min(1.0, (r_earth*(math.cos(el_rad)**2) +
+                          math.sin(el_rad)*math.sqrt(r_orb**2 - (r_earth*math.cos(el_rad))**2)) / r_orb))
+                p_est = (math.acos(cos_psi) / psi_max) if psi_max > 0 else 0.0
+                if doppler_hz >= 0.0: p_est = -p_est
+                cur_x = gp.left() + ((p_est + 1.0) * 0.5) * gp.width()
+                cur_y = mid_y - (doppler_hz / max_dop) * (gp.height() * 0.44)
+                p.setPen(QtGui.QPen(QtGui.QColor("#93C5FD"), 1, QtCore.Qt.DotLine))
+                p.drawLine(int(cur_x), gp.top(), int(cur_x), gp.bottom())
+                p.drawLine(gp.left(), int(cur_y), gp.right(), int(cur_y))
+                p.setBrush(QtGui.QColor("#1D4ED8"))
+                p.setPen(QtGui.QPen(QtGui.QColor("#FFFFFF"), 1.2))
+                p.drawEllipse(QtCore.QPointF(cur_x, cur_y), 4.0, 4.0)
+
+            # Panel 3: Structured Engineering Telemetry
+            p.setBrush(QtGui.QColor("#FFFFFF"))
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawRoundedRect(tel_rect, 2, 2)
+            hdr3 = self._draw_panel_header(p, tel_rect, "LINK TELEMETRY READOUT", "LIVE")
+            if elev_deg < 0.0:
+                dop_str, vrad_str, el_str, rng_str, fspl_str, snr_str = "0.0 Hz (LOS)", "---", "LOS (< 0°)", "---", "---", "LOS"
+                snr_val_col = QtGui.QColor("#B91C1C")
+            else:
+                el_str, rng_str, fspl_str, snr_str = f"{elev_deg:.1f}°", f"{slant_km:.1f} km", f"{fspl_db:.2f} dB", f"{snr_db:+.1f} dB"
+                snr_val_col = status_col
+                tag = "Approach" if doppler_hz > 0 else ("Recede" if doppler_hz < 0 else "TCA")
+                dop_str = f"{doppler_hz/1000.0:+.2f} kHz ({tag})" if abs(doppler_hz) >= 1000.0 else f"{doppler_hz:+.1f} Hz ({tag})"
+                vrad_str = f"{v_radial_kms:+.2f} km/s"
+
+            def draw_group(title_grp, rows_list, y_start):
+                p.setFont(QtGui.QFont("Segoe UI", 7, QtGui.QFont.Bold))
+                p.setPen(QtGui.QColor("#1D4ED8"))
+                p.drawText(tel_rect.left() + 14, y_start, title_grp)
+                p.setPen(QtGui.QPen(QtGui.QColor("#E2E8F0"), 1))
+                p.drawLine(tel_rect.left() + 14, y_start + 5, tel_rect.right() - 14, y_start + 5)
+                yy = y_start + 24
+                for idx_r, (lbl, val, val_col) in enumerate(rows_list):
+                    p.setFont(QtGui.QFont("Segoe UI", 8))
+                    p.setPen(QtGui.QColor("#475569"))
+                    p.drawText(tel_rect.left() + 14, yy, lbl)
+                    p.setFont(QtGui.QFont("Consolas", 9, QtGui.QFont.Bold))
+                    p.setPen(val_col if val_col is not None else QtGui.QColor("#0F172A"))
+                    p.drawText(QtCore.QRect(tel_rect.left()+14, yy-13, tel_rect.width()-28, 18),
+                               QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter, val)
+                    if idx_r < len(rows_list) - 1:
+                        p.setPen(QtGui.QPen(QtGui.QColor("#F1F5F9"), 1))
+                        p.drawLine(tel_rect.left() + 14, yy + 8, tel_rect.right() - 14, yy + 8)
+                    yy += 26
+                return yy
+
+            y_next = draw_group("ORBITAL GEOMETRY", [
+                ("Orbit Altitude", f"{alt_km:.0f} km", None),
+                ("Elevation Angle", el_str, None),
+                ("Slant Range", rng_str, None),
+                ("Radial Velocity", vrad_str, None),
+            ], tel_rect.top() + hdr3 + 18)
+
+            draw_group("RF LINK BUDGET", [
+                ("Doppler Shift", dop_str, None),
+                ("Free-Space Path Loss", fspl_str, None),
+                ("Slant Rain Loss", f"{rain_loss_db:.2f} dB", None),
+                ("RX Baseband RMS", f"{rms_val:.4f} V", None),
+                ("Estimated SNR", snr_str, snr_val_col),
+            ], y_next + 10)
+
+            bar_x, bar_w, bar_y, bar_h = tel_rect.left() + 14, tel_rect.width() - 28, tel_rect.bottom() - 36, 8
+            p.setFont(QtGui.QFont("Segoe UI", 7, QtGui.QFont.Bold))
+            p.setPen(QtGui.QColor("#475569"))
+            p.drawText(bar_x, bar_y - 7, "ESTIMATED SNR SCALE (dB)")
+            p.setBrush(QtGui.QColor("#E2E8F0"))
+            p.setPen(QtGui.QPen(QtGui.QColor("#CBD5E1"), 1))
+            p.drawRect(bar_x, bar_y, bar_w, bar_h)
+            if elev_deg >= 0.0:
+                fill_frac = max(0.0, min(1.0, (snr_db + 10.0) / 45.0))
+                p.setBrush(status_col)
+                p.setPen(QtCore.Qt.NoPen)
+                p.drawRect(bar_x + 1, bar_y + 1, max(1, int((bar_w - 2) * fill_frac)), bar_h - 2)
+            lock_x = int(bar_x + bar_w * (18.0 / 45.0))
+            p.setPen(QtGui.QPen(QtGui.QColor("#0F172A"), 1.5))
+            p.drawLine(lock_x, bar_y - 2, lock_x, bar_y + bar_h + 2)
+            p.setFont(QtGui.QFont("Consolas", 7))
+            for val_db, lbl_t in [(-10, "-10"), (0, "0"), (8, "+8"), (20, "+20"), (35, "+35")]:
+                tx = int(bar_x + bar_w * ((val_db + 10.0) / 45.0))
+                p.setPen(QtGui.QPen(QtGui.QColor("#94A3B8"), 1))
+                p.drawLine(tx, bar_y + bar_h, tx, bar_y + bar_h + 3)
+                p.setPen(QtGui.QColor("#0F172A") if val_db == 8 else QtGui.QColor("#64748B"))
+                p.drawText(QtCore.QRect(tx - 14, bar_y + bar_h + 4, 28, 12), QtCore.Qt.AlignCenter, lbl_t)
+
+class blk(gr.sync_block):
+    """Visual Ground Station Dashboard (PyQt5 QWidget) for LEO Satellite Monitoring."""
+
+    def __init__(self, fc_mhz=145.8, orbit_km=550.0, rain_db=0.0, noise_amp=0.05):
+        gr.sync_block.__init__(
+            self,
+            name='Satellite Ground Station Dashboard',
+            in_sig=[np.float32, np.float32, np.float32],
+            out_sig=None,
+        )
+        self.fc_mhz, self.orbit_km = float(fc_mhz), float(orbit_km)
+        self.rain_db, self.noise_amp = float(rain_db), float(noise_amp)
+        self._lock = threading.Lock()
+        self._state = {
+            "fc_mhz": self.fc_mhz, "orbit_km": self.orbit_km, "rain_db": self.rain_db,
+            "noise_amp": self.noise_amp, "rms": 0.0, "doppler_hz": 0.0, "elev_deg": 0.0,
+        }
+        self._win = None
+        if _HAS_QT and QtWidgets.QApplication.instance() is not None:
+            self._win = _SatDashboardWidget(self._state, self._lock)
+            self._win.show()
+
+    def work(self, input_items, output_items):
+        rms_arr, dop_arr, el_arr = input_items[0], input_items[1], input_items[2]
+        n = len(rms_arr)
+        if n > 0:
+            rms_v, dop_v, el_v = float(np.mean(rms_arr)), float(np.mean(dop_arr)), float(np.mean(el_arr))
+            with self._lock:
+                self._state["fc_mhz"] = float(self.fc_mhz)
+                self._state["orbit_km"] = float(self.orbit_km)
+                self._state["rain_db"] = float(self.rain_db)
+                self._state["noise_amp"] = float(self.noise_amp)
+                self._state["rms"], self._state["doppler_hz"], self._state["elev_deg"] = rms_v, dop_v, el_v
+        return n
+
+    def stop(self):
+        if _HAS_QT and self._win is not None:
+            try:
+                QtCore.QMetaObject.invokeMethod(self._win, "close", QtCore.Qt.QueuedConnection)
+            except Exception:
+                pass
+        return True
+\end{lstlisting}
+
+\end{document}
